@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T-Fleet — Фаза 1 · Онбординг (пустой ЛК)</title><meta name="description" content="Прототип Фазы 1: первый вход и настройка кабинета с нуля"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffdd2d'/%3E%3Cpath d='M7 8h18v5h-6v13h-6V13H7z'/%3E%3C/svg%3E"><style>
+:root{
+  --tui-base-01:#fff;--tui-base-02:#f6f7f9;--tui-base-03:#eceff3;--tui-base-04:#dfe3e8;--tui-base-05:#c8d0d8;
+  --tui-text-01:#1a1a1a;--tui-text-02:#79818b;--tui-text-03:#adb3bc;
+  --tui-primary:#ffdd2d;--tui-primary-hover:#ffd61f;--tui-primary-active:#e3c100;--tui-primary-text:#1a1a1a;
+  --tui-accent:#428bf9;--tui-accent-hover:#2f7bf0;--tui-accent-text:#fff;
+  --tui-positive:#3aa981;--tui-positive-fill:#e5f5ef;--tui-negative:#dd4c4c;--tui-negative-fill:#fde9e9;--tui-warning:#fcc521;--tui-warning-fill:#fdf3d9;--tui-info:#4da5ff;--tui-info-fill:#eaf3ff;
+  --tui-radius-s:.25rem;--tui-radius-m:.5rem;--tui-radius-l:1rem;
+  --tui-height-s:2rem;--tui-height-m:2.75rem;--tui-height-l:3.5rem;
+  --tui-font-text:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --ink:var(--tui-text-01);--muted:var(--tui-text-02);--line:var(--tui-base-03);--yellow:var(--tui-primary);--blue:var(--tui-accent);--green:var(--tui-positive);--red:var(--tui-negative);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--tui-base-02);color:var(--tui-text-01);font:14px/1.45 var(--tui-font-text)}button,input,select{font:inherit}button,a,select{cursor:pointer}button{border:0;background:none;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tui-accent);outline-offset:3px}a{color:var(--tui-accent)}button{transition:background .15s,transform .15s}
+.topbar{height:78px;padding:0 max(24px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:36px;white-space:nowrap;position:sticky;top:0;z-index:50}.shell-brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;letter-spacing:-.5px}.shell-mark{display:grid;place-items:center;background:linear-gradient(135deg,#e8e1cd,#d6ccb4);width:38px;height:40px;border-radius:10px;color:#555}.shell-mark b{background:white;border-radius:3px 3px 12px 12px;padding:2px 6px;font-size:18px}.shell-links{display:flex;align-items:center;gap:25px;color:#84868a;font-size:12px;flex:1}.shell-links strong{font-weight:500;color:#303234;border-bottom:2px solid #686b70;padding:29px 0}.top-right{font-size:12px;display:flex;align-items:center;gap:14px;margin-left:auto}.avatar{width:36px;height:36px;border-radius:50%;background:#e8ecf3;display:grid;place-items:center;font-size:12px;font-weight:700}.demo{background:#eef0f3;padding:5px 9px;border-radius:6px;font-size:12px;color:#686d75}
+.wrap{max-width:1200px;margin:0 auto;padding:34px 20px 60px}h1{font-size:30px;letter-spacing:-.4px;margin:0 0 6px}h2{font-size:20px;font-weight:600;margin:0}h3{font-size:17px;margin:0}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.muted{color:var(--muted)}.sub{display:block;color:#8b9098;font-size:12px;margin-top:3px}
+.btn{padding:0 1rem;height:var(--tui-height-m);border-radius:var(--tui-radius-m);background:var(--tui-base-02);color:var(--tui-text-01);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap;font-size:14px;border:1px solid transparent}.btn:hover{background:var(--tui-base-03)}.btn.primary{background:var(--tui-primary);color:var(--tui-primary-text)}.btn.primary:hover{background:var(--tui-primary-hover)}.btn.primary:active{background:var(--tui-primary-active)}.btn.white{background:var(--tui-base-01);border:1px solid var(--tui-base-04);color:var(--tui-text-01)}.btn.white:hover{background:var(--tui-base-02)}.btn.link{background:none;color:var(--tui-accent);padding:0;height:auto}.btn.link:hover{color:var(--tui-accent-hover);text-decoration:underline}.btn.ghost{border:1px solid var(--tui-base-04);background:var(--tui-base-01);color:var(--tui-text-01)}.btn.square{width:var(--tui-height-m);padding:0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--tui-base-01);border:1px solid var(--line);border-radius:var(--tui-radius-l);box-shadow:0 2px 8px #252b3610;padding:24px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 14px}
+/* empty states */
+.empty{text-align:center;padding:56px 24px;color:#8b9098}.empty .big-ico{width:64px;height:64px;margin:0 auto 16px;border-radius:18px;background:#f5f6f8;display:grid;place-items:center;color:#9aa0a8}.empty h2{color:#30363c;font-size:19px;margin:0 0 8px}.empty p{margin:0 auto 20px;max-width:460px;line-height:1.6}
+/* welcome / hero */
+.hero{display:flex;gap:34px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:23px;box-shadow:0 5px 24px #252b3610;padding:40px;margin-bottom:22px}.hero-copy{flex:1.3}.hero-copy h1{margin:0 0 12px}.hero-copy p{color:#5a5f67;line-height:1.65;margin:0 0 22px;font-size:15px}.hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.hero-badge{display:flex;gap:9px;align-items:center;background:#f6f7f9;border-radius:12px;padding:11px 13px;font-size:13px;color:#3a3f46}.hero-badge .bico{width:26px;height:26px;border-radius:8px;background:#eef4ff;color:#4b8cec;display:grid;place-items:center;flex-shrink:0}.hero-visual{flex:1;background:#f7f8fa;border-radius:18px;padding:30px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:14px}.mock-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:#4a5058}.mock-row .bar{height:8px;border-radius:4px;background:#ffdd2d}.vin-scene{position:relative;height:280px}.slogo{position:absolute;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;letter-spacing:-1px;border:3px solid #fff;box-shadow:0 10px 22px rgba(20,32,51,.2),inset 0 -5px 10px rgba(0,0,0,.22),inset 0 5px 10px rgba(255,255,255,.35)}.slogo.l{background:radial-gradient(circle at 30% 28%,#ff6b78,#c8102e);color:#fff}.slogo.r{background:radial-gradient(circle at 30% 28%,#ffe98a,#d9a900);color:#202124}.slogo.g{background:radial-gradient(circle at 30% 28%,#3fa7e8,#0b5f9e);color:#fff}.slogo.t{background:radial-gradient(circle at 30% 28%,#fff3a0,#e0b400);color:#111}.sicon{position:absolute;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 5px 12px rgba(20,32,51,.1);display:grid;place-items:center;color:#336fee}.sicon svg{width:22px;height:22px}.vin-caption{text-align:center;color:#8b9098;font-size:12px;margin-top:18px;line-height:1.5}
+.svc-field{position:relative}.svc-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;border:1px solid #e2e5e9;background:#fff;border-radius:10px;padding:10px 12px;min-height:40px;font-size:14px;color:#373c43;text-align:left}.svc-trigger .chev{color:#8b9098;transition:transform .15s;font-size:12px}.svc-field.open .svc-trigger{border-color:#336fee;box-shadow:0 0 0 3px #e7efff}.svc-field.open .chev{transform:rotate(180deg)}.svc-dropdown{display:none;position:absolute;z-index:120;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(20,32,51,.18);padding:8px}.svc-field.open .svc-dropdown{display:block}.svc-search{width:100%;border:1px solid #e2e5e9;background:#fff;border-radius:10px;padding:9px 12px;min-height:38px;color:#373c43;font-size:14px;margin-bottom:6px}.svc-search:focus{outline:none;border-color:#336fee;box-shadow:0 0 0 3px #e7efff}.svc-list{max-height:200px;overflow:auto}.svc-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;font-size:14px;color:#303234;border-radius:8px}.svc-opt:hover{background:#f5f6f8}.svc-opt.sel{background:#fff5bc;font-weight:600}.svc-opt .logo{width:28px;height:28px;font-size:13px;border-radius:7px}.svc-empty{color:#8b9098;padding:14px;text-align:center;font-size:13px}.key-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f1f3;font-size:13px}.key-label{color:#8b9098;flex-shrink:0}.key-val{font-family:ui-monospace,Menlo,monospace;background:#f6f7f9;padding:4px 8px;border-radius:6px;color:#373c43;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.fleet-tabs{display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid #e3e6eb}.fleet-tab{padding:12px 16px;color:#868b94;font-size:13px;border-bottom:2px solid transparent}.fleet-tab.active{color:#202328;border-color:#ffcf00;font-weight:600}.chips{display:flex;gap:8px;margin-bottom:6px}.chip{padding:9px 14px;border-radius:10px;border:1px solid #e2e5e9;background:#fff;font-size:13px;color:#303234}.chip.sel{background:#fff5bc;border-color:#edce33;font-weight:600}.src-checks{display:flex;flex-wrap:wrap;gap:10px}.src-check{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #e2e5e9;border-radius:10px;font-size:13px;color:#303234;background:#fff}.src-check input{accent-color:#e8bd00;width:16px;height:16px}.src-check .logo{width:26px;height:26px;font-size:12px;border-radius:7px}.src-tools{display:flex;justify-content:flex-end;margin-bottom:8px}tr.clickable{cursor:pointer}tr.clickable:hover{background:#fafbfe}.entity-line{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #f0f1f4;font-size:14px}.entity-line span:first-child{color:#8b9098}.entity-line span:last-child{text-align:right}.ent-link{display:block;font-size:12px;color:#336fee;cursor:pointer;margin-top:3px}.ent-link:hover{text-decoration:underline}
+/* grid */
+.grid-two{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin:22px 0}.stack{display:flex;flex-direction:column;gap:16px}
+/* sources */
+.source-card{padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 6px #252b3608}.source-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.source-card .synced{margin:22px 0 16px;color:#858b94;font-size:13px}.source-card footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:#6b7078}
+.logo{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;font-size:16px;font-weight:900;letter-spacing:-1px;flex-shrink:0}.logo.l{background:#ed1b2f;color:white}.logo.r{background:#ffdc48;color:#202124}.logo.g{background:#0877c4;color:white}.logo.t{background:#ffdd2d;color:#111}.logo.o{background:#e9edf3;color:#5c6678}.partner{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.badge{display:inline-block;font-size:12px;border-radius:var(--tui-radius-s);padding:3px 8px;background:var(--tui-base-02);color:var(--tui-text-02);white-space:nowrap}.badge.success{color:var(--tui-positive);background:var(--tui-positive-fill)}.badge.warn{color:#a76d13;background:var(--tui-warning-fill)}.badge.error{color:var(--tui-negative);background:var(--tui-negative-fill)}.badge.blue{color:var(--tui-accent);background:var(--tui-info-fill)}
+.notice{font-size:13px;line-height:1.6;color:var(--tui-text-02);background:var(--tui-base-02);padding:14px;border-radius:var(--tui-radius-m)}.security{display:flex;gap:14px;background:var(--tui-info-fill);border-radius:var(--tui-radius-m);padding:18px;color:var(--tui-text-02);font-size:13px}.security .sico{width:30px;height:30px;flex-shrink:0;color:var(--tui-accent)}.security strong{display:block;color:var(--tui-text-01);margin-bottom:3px;font-size:14px}
+.alert{display:flex;gap:12px;padding:16px 20px;border-radius:var(--tui-radius-m);background:var(--tui-negative-fill);color:var(--tui-negative);margin-bottom:20px;font-size:13px}
+.progress{height:8px;background:var(--tui-base-02);border-radius:var(--tui-radius-s);overflow:hidden;min-width:100px}.progress span{display:block;height:100%;border-radius:var(--tui-radius-s);background:var(--tui-accent)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(21,32,49,.55);backdrop-filter:blur(3px);z-index:100;display:flex;justify-content:center;align-items:center;padding:24px}.modal{background:var(--tui-base-01);border-radius:var(--tui-radius-l);width:560px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 16px 80px #14203333;padding:28px;color:var(--tui-text-01)}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:14px}.modal-head h2{font-size:21px}.close{width:32px;height:32px;border-radius:50%;background:var(--tui-base-02);font-size:22px;font-weight:300;flex-shrink:0}.close:hover{background:var(--tui-base-03)}.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:25px}.form-row{margin:16px 0}.form-row label{display:block;margin-bottom:8px;font-size:13px;color:var(--tui-text-02)}.input,select{border:1px solid var(--tui-base-04);background:var(--tui-base-01);border-radius:var(--tui-radius-m);padding:0 12px;min-height:40px;color:var(--tui-text-01);font-size:14px}.input:hover,select:hover{border-color:var(--tui-base-05)}.input:focus,select:focus{border-color:var(--tui-accent);outline:none}.input.error{border-color:var(--tui-negative);box-shadow:0 0 0 3px var(--tui-negative-fill)}.input{width:100%}select{width:100%}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.partner-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.partner-option{padding:16px;border:1px solid var(--tui-base-04);border-radius:var(--tui-radius-m);text-align:left;display:flex;gap:10px;align-items:center}.partner-option:hover{border-color:var(--tui-base-05)}.partner-option.selected{border-color:var(--tui-primary);background:var(--tui-warning-fill)}.step-num{width:26px;height:26px;border-radius:50%;background:var(--tui-base-02);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}.step-num.done{background:var(--tui-positive-fill);color:var(--tui-positive)}.setup-list{display:flex;flex-direction:column;gap:12px}.setup-item{display:flex;gap:13px;align-items:flex-start;padding:15px 16px;border:1px solid var(--line);border-radius:var(--tui-radius-l)}.setup-item.done{background:var(--tui-positive-fill);border-color:var(--tui-base-03)}.setup-item .stext{flex:1}.setup-item h3{margin:0 0 3px;font-size:15px}.setup-item p{margin:0;color:var(--tui-text-02);font-size:13px}
+/* sync animation */
+.sync-steps{display:flex;flex-direction:column;gap:0}.sync-step{display:flex;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--tui-base-03);font-size:14px}.sync-step:last-child{border-bottom:0}.sync-step .st{margin-left:auto;font-size:14px;color:var(--tui-text-02)}.sync-step .st.ok{color:var(--tui-positive);font-weight:700}.spin{width:18px;height:18px;flex-shrink:0}.spin.load{border:2px solid var(--tui-base-04);border-top-color:var(--tui-accent);border-radius:50%;animation:spin .8s linear infinite}.spin.ok{background:var(--tui-positive-fill);border:2px solid var(--tui-base-03);border-radius:50%}@keyframes spin{to{transform:rotate(360deg)}}.sync-ok{display:flex;align-items:center;gap:10px;margin:6px 0 16px;padding:13px 16px;border-radius:var(--tui-radius-m);background:var(--tui-positive-fill);color:var(--tui-positive);font-weight:600;font-size:14px}
+.list-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{font-size:12px;color:var(--tui-text-02);font-weight:500;padding:12px 18px;background:var(--tui-base-02);border-bottom:1px solid var(--line)}td{padding:15px 18px;border-bottom:1px solid var(--tui-base-03)}tbody tr:last-child td{border-bottom:0}.table-wrap{overflow:auto;background:var(--tui-base-01);border:1px solid var(--line);border-radius:var(--tui-radius-l)}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--tui-text-01);color:var(--tui-base-01);padding:14px 22px;border-radius:var(--tui-radius-m);box-shadow:0 5px 25px #0003;z-index:200;max-width:80%;font-size:14px}
+.banner{background:var(--tui-warning-fill);border:1px solid #f9e7a1;border-radius:var(--tui-radius-l);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px}.banner h3{margin:0 0 6px}.banner p{margin:0;color:#77715c;font-size:13px}
+#nav{display:flex;gap:28px;max-width:1200px;margin:0 auto;padding:0 20px}.navbtn{flex-shrink:0;padding:13px 0;color:var(--tui-text-02);font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}.navbtn.active{color:var(--tui-text-01);border-color:var(--tui-primary);font-weight:600}
+@media(max-width:900px){.grid-two{grid-template-columns:1fr}.hero{flex-direction:column}.shell-links span{display:none}.steps{flex-direction:column}.form-grid{grid-template-columns:1fr}.partner-options{grid-template-columns:1fr}}
+</style></head><body>
+<header class="topbar">
+  <div class="shell-brand"><span class="shell-mark"><b>Т</b></span>БИЗНЕС</div>
+  <div class="shell-links"><span>Счета и платежи</span><span>Бухгалтерия</span><strong>Топливо</strong></div>
+  <div class="top-right"><span class="muted">ТрансЛогистика</span><span class="demo">Демо</span><div class="avatar">АМ</div></div>
+</header>
+<nav id="nav" style="background:#fff;border-bottom:1px solid var(--line);position:sticky;top:78px;z-index:40;overflow:auto"></nav>
+<main class="wrap">
+  <div id="app"></div>
+  <div class="page-footer muted" style="font-size:12px;margin-top:30px;display:flex;justify-content:space-between"><span>T-Fleet · Единый центр топливных расходов</span><span>Прототип для юзабилити-теста</span></div>
+</main>
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+const partners=[{id:'l',name:'Лукойл',symbol:'Л',color:'#e9283f'},{id:'r',name:'Роснефть',symbol:'РН',color:'#efb827'},{id:'g',name:'Газпромнефть',symbol:'Г',color:'#1685cf'},{id:'t',name:'Т-Топливо',symbol:'Т',color:'#ffdd2d'}];
+const logo=p=>`<span class="logo ${p.id}">${p.symbol}</span>`;
+const brand=p=>`<span class="partner">${logo(p)}${p.name}</span>`;
+const vsvg=(d,c)=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+// Каталог доступных топливных сервисов (10 популярных сетей АЗС в РФ + Т-Топливо)
+const services=[
+  {id:'l',name:'Лукойл',symbol:'Л',color:'#ed1b2f'},
+  {id:'r',name:'Роснефть',symbol:'РН',color:'#efb827'},
+  {id:'g',name:'Газпромнефть',symbol:'Г',color:'#1685cf'},
+  {id:'tn',name:'Татнефть',symbol:'ТН',color:'#6a1b9a'},
+  {id:'bs',name:'Башнефть',symbol:'Б',color:'#0b6e3f'},
+  {id:'sg',name:'Сургутнефтегаз',symbol:'СГ',color:'#0a6cd6'},
+  {id:'rn',name:'Руснефть',symbol:'РН',color:'#2e7d32'},
+  {id:'tr',name:'Трасса',symbol:'ТР',color:'#c62828'},
+  {id:'ek',name:'ЕКА',symbol:'Е',color:'#1565c0'},
+  {id:'gz',name:'АЗС «Газпром»',symbol:'ГЗ',color:'#2a8f4b'},
+  {id:'op',name:'ОптТрейд',symbol:'ОТ',color:'#8e44ad'},
+  {id:'sl',name:'Славнефть',symbol:'С',color:'#e67e22'},
+  {id:'pr',name:'АЗС «Прайм»',symbol:'ПР',color:'#2980b9'},
+  {id:'ru',name:'АЗС «Русь-Ойл»',symbol:'Р',color:'#7f8c8d'},
+  {id:'sa',name:'Самаранефтепродукт',symbol:'СН',color:'#16a085'},
+  {id:'vr',name:'Востокнефтепродукт',symbol:'ВН',color:'#c0392b'},
+  {id:'kk',name:'Кубаньнефтепродукт',symbol:'КН',color:'#2c3e50'},
+  {id:'t',name:'Т-Топливо',symbol:'Т',color:'#ffdd2d'}
+];
+let svcSearch='';
+const lightColors=['#ffdd2d','#efb827','#ffe98a'];
+const mlogo=s=>`<span class="logo" style="background:${s.color};color:${lightColors.includes(s.color)?'#202124':'#fff'}">${s.symbol}</span>`;
+const selService=()=>services.find(s=>s.id===setup.pendingId)||services[0];
+const maskKey=k=>k&&k.length>12?k.slice(0,6)+'••••'+k.slice(-4):(k||'••••••••');
+const autoparkEmpty=()=>setup.vehicles.length===0&&setup.drivers.length===0;
+const svcName=id=>{const s=services.find(x=>x.id===id);return s?s.name:id;};
+const shared=(a,b)=>a.filter(x=>b.includes(x));
+
+const nav=[['onboard','Настройка','⚙'],['sources','Источники','⇄'],['fleet','Автопарк','🚚'],['limits','Лимиты','⛽'],['fuel','Заправки','🛢'],['analytics','Аналитика','📊'],['reports','Отчёты','📄'],['accounts','Счета','💳']];
+
+let state={page:'onboard',modal:null,toast:null,fleetTab:'vehicles',fleetMode:'vehicle',fleetForm:null,editingEntity:null,editForm:null,fleetErr:'',limitsTab:'drivers',limitEnt:null};
+const emptyBlock=(ico,title,text)=>`<div class="card"><div class="empty"><div class="big-ico">${ico}</div><h2>${title}</h2><p>${text}</p></div></div>`;
+// Прогресс настройки: что уже сделал клиент
+let setup={sources:[],vehicles:[],drivers:[],cards:[],limits:[],pendingId:null,pendingRemove:null,keyBuffer:'',editingId:null,reveal:{},confirmReplace:false};
+
+const d=id=>document.getElementById(id);
+function renderNav(){
+  d('nav').innerHTML=nav.map(([key,label])=>`<button class="navbtn ${state.page===key?'active':''}" onclick="go('${key}')">${label}</button>`).join('');
+}
+function render(){
+  renderNav();
+  d('app').innerHTML=({
+    onboard:pageOnboard, sources:pageSources, fleet:pageFleet, limits:pageLimits,
+    fuel:pageFuel, analytics:pageAnalytics, reports:pageReports, accounts:pageAccounts
+  }[state.page])();
+  renderModal(); renderToast();
+}
+
+/* ================== Обзор / первый вход (О1) ================== */
+function pageOnboard(){
+  const ready=setup.sources.length>0;
+  if(!ready){
+    return `
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Добро пожаловать в T-Fleet</h1>
+        <p>Единый центр управления топливными расходами. Соберём все данные о ваших заправках с разных топливных сервисов в один кабинет: контроль лимитов водителей и транспортных средств, аналитика и отчёты для бухгалтерии.</p>
+        <div class="hero-badges">
+          <div class="hero-badge"><span class="bico">⇄</span>Все источники в одном месте</div>
+          <div class="hero-badge"><span class="bico">⛽</span>Контроль лимитов</div>
+          <div class="hero-badge"><span class="bico">📊</span>Аналитика автопарка</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <a href="#howitworks" class="btn link" style="padding:6px 0">Как это работает</a>
+          <button class="btn primary" onclick="go('sources')">Начать настройку кабинета</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="vin-scene">
+          <span class="slogo l" style="top:3%;left:4%;transform:rotate(-9deg)">Л</span>
+          <span class="slogo r" style="top:6%;left:56%;transform:rotate(7deg)">РН</span>
+          <span class="slogo g" style="top:56%;left:6%;transform:rotate(6deg)">Г</span>
+          <span class="slogo t" style="top:58%;left:63%;transform:rotate(-6deg)">Т</span>
+          <span class="sicon" style="top:20%;left:31%">${vsvg('M3 3v18h18 M7 15l4-4 3 3 5-6','#336fee')}</span>
+          <span class="sicon" style="top:7%;left:42%">${vsvg('M4 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16 M3 21h10 M6 10h6 M6 6h6v4H6z','#219761')}</span>
+          <span class="sicon" style="top:50%;left:33%">${vsvg('M5 16l1.5-4.5A2 2 0 0 1 8.4 10h7.2a2 2 0 0 1 1.9 1.5L19 16 M3 16h18 M5 16v3h14v-3','#e84040')}</span>
+          <span class="sicon" style="top:66%;left:43%">${vsvg('M12 3s6 6 6 11a6 6 0 0 1-12 0c0-5 6-11 6-11z','#336fee')}</span>
+          <span class="sicon" style="top:18%;left:72%">${vsvg('M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z M8 11l2 3 5-6','#336fee')}</span>
+          <span class="sicon" style="top:34%;left:16%">${vsvg('M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6','#219761')}</span>
+        </div>
+        <div class="vin-caption">Подключаемся к крупным топливным сетям · данные о заправках, транспорте и водителях</div>
+      </div>
+    </div>
+    <div class="card" id="howitworks">
+      <div class="card-head"><h2>Как это работает</h2></div>
+      <div class="setup-list">
+        ${setupItem(1,'Подключите топливные сервисы','Введите API-ключи от личных кабинетов ваших топливных сервисов — и данные о заправках, транспортных средствах и водителях подтянутся автоматически.',setup.sources.length>0,'sources')}
+        ${setupItem(2,'Интегрируем данные из личных кабинетов подключенных сервисов','Данные о заправках, транспортных средствах и водителях отобразятся в T-Fleet для дальнейшего анализа.',setup.sources.length>0)}
+        ${setupItem(3,'Анализируйте и управляйте','Сервисом можно пользоваться: анализируйте подгруженные данные, контролируйте и управляйте лимитами, добавляйте водителей и транспортные средства, формируйте и выгружайте отчеты.')}
+        ${setupItem(4,'Лимиты — под ваш сценарий','По умолчанию лимитами можно управлять отдельно в каждом топливном сервисе. При необходимости активируйте сквозной режим, чтобы лимиты применялись сразу для всех ваших топливных сервисов.')}
+      </div>
+    </div>`;
+  }
+  return `
+  <div class="card" style="text-align:center;padding:50px">
+    <div style="width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:#eaf7ef;color:#219761;display:grid;place-items:center;font-size:28px">✓</div>
+    <h2>Кабинет настроен!</h2>
+    <p class="muted" style="max-width:460px;margin:8px auto 22px">Вы подключили топливный сервис. Данные о заправках, транспортных средствах и водителях подтягиваются в T-Fleet для анализа и управления.</p>
+    <button class="btn primary" onclick="location.href='T-Fleet_v2_demo_taiga.html'">Перейти к данным</button>
+  </div>`;
+}
+function setupItem(n,title,desc,done,page){return `<div class="setup-item ${done?'done':''}"><span class="step-num ${done?'done':''}">${done?'✓':n}</span><div class="stext"><h3>${title}</h3><p>${desc}</p></div>${page&&!done?'<button class="btn link" onclick="go(\''+page+'\')">Выполнить →</button>':''}</div>`;}
+
+/* ================== Источники / подключение (О2) ================== */
+function pageSources(){
+  const heading=`<div class="page-heading"><div><h1>Источники данных</h1><div class="muted" style="font-size:13px">Все топливные сервисы в одном кабинете</div></div>
+    <button class="btn primary" onclick="openSource()">+ Подключить сервис</button></div>`;
+  if(setup.sources.length===0){
+    return heading+`
+    <div class="card"><div class="empty">
+      <div class="big-ico">⇄</div>
+      <h2>Пока нет подключённых источников</h2>
+      <p>Чтобы видеть заправки, лимиты и аналитику, подключите свой первый топливный сервис. Это займёт пару минут.</p>
+      <button class="btn primary" onclick="openSource()">Подключить первый сервис</button>
+    </div></div>
+    <div class="security" style="margin-top:20px"><span class="sico">🔒</span><div><strong>Безопасно</strong>Вы подключаете сервис через API-ключ от своего личного кабинета у партнёра. Ключи хранятся в зашифрованном виде. Инициировать изменения в личных кабинетах топливных сервисов можете только вы — из интерфейса T-Fleet. Мы не производим списаний с балансов лицевых счетов: все операции с денежными средствами под вашим контролем.</div></div>`;
+  }
+  const cards=setup.sources.map(s=>`
+    <div class="source-card" style="margin-bottom:18px">
+      <div class="source-top"><span style="display:flex;align-items:center;gap:9px">${mlogo(s)}<b style="font-size:15px">${s.name}</b></span><span class="badge success">Подключён</span></div>
+      <div class="synced">Подключено через API-ключ · ключ хранится в зашифрованном виде</div>
+      <div class="key-row"><span class="key-label">API-ключ</span><code class="key-val">${setup.reveal[s.id]?s.key:maskKey(s.key)}</code><button class="btn link" onclick="toggleKey('${s.id}')">${setup.reveal[s.id]?'Скрыть':'Показать'}</button><button class="btn link" onclick="editSource('${s.id}')">Изменить</button></div>
+      <div class="notice">Синхронизация активна. Данные о заправках, транспортных средствах и водителях обновляются автоматически.</div>
+      <footer><span>Статус: <b style="color:#219761">активно</b></span><button class="btn link" style="color:#d64646" onclick="removeSource('${s.id}')">Отключить</button></footer>
+    </div>`).join('');
+  return heading+cards+`
+  <div class="security" style="margin-top:6px"><span class="sico">🔒</span><div><strong>Ключи в безопасности</strong>Ключи хранятся в зашифрованном виде. Инициировать изменения в личных кабинетах топливных сервисов можете только вы — из интерфейса T-Fleet. Мы не производим списаний с балансов лицевых счетов: все операции с денежными средствами под вашим контролем.</div></div>`;
+}
+
+function openSource(){setup.editingId=null;setup.keyBuffer='';state.modal='source';render();}
+function toggleSvc(){
+  const f=d('svcField'); if(!f) return;
+  const opening=!f.classList.contains('open');
+  f.classList.toggle('open');
+  if(opening){svcSearch='';initSvcList();setTimeout(()=>{const i=d('svcSearch');i&&i.focus();},0);}
+}
+function initSvcList(){
+  const list=d('svcList'); if(!list) return;
+  const q=svcSearch.trim().toLowerCase();
+  const items=services.filter(s=>!q||s.name.toLowerCase().includes(q));
+  if(!items.length){list.innerHTML='<div class="svc-empty">Ничего не найдено</div>';return;}
+  list.innerHTML=items.map(s=>`<button type="button" class="svc-opt ${s.id===setup.pendingId?'sel':''}" onclick="pickSvc('${s.id}')">${mlogo(s)}<span>${s.name}</span></button>`).join('');
+}
+function filterSvc(v){svcSearch=v;initSvcList();}
+function pickSvc(id){setup.pendingId=id;d('svcLabel').textContent=selService().name;d('svcField').classList.remove('open');}
+function goKey(){state.modal='source_key';render();}
+function removeSource(id){setup.pendingRemove=id;state.modal='confirmRemove';render();}
+function confirmRemove(){setup.sources=setup.sources.filter(s=>s.id!==setup.pendingRemove);setup.pendingRemove=null;closeModal();toast('Источник отключён');}
+function editSource(id){setup.pendingId=id;setup.editingId=id;setup.keyBuffer='';state.modal='edit_key';render();}
+function toggleKey(id){setup.reveal[id]=!setup.reveal[id];render();}
+
+function renderModal(){
+  const root=d('modal-root'); if(!state.modal){root.innerHTML='';return;}
+  let html='';
+  if(state.modal==='source'){
+    html=`<div class="modal"><div class="modal-head"><h2>Подключить топливный сервис</h2><button class="close" onclick="closeModal()">×</button></div>
+      <div class="form-row"><label>Топливный сервис</label>
+        <div class="svc-field" id="svcField">
+          <button type="button" class="svc-trigger" onclick="toggleSvc()"><span id="svcLabel">${selService().name}</span><span class="chev">▾</span></button>
+          <div class="svc-dropdown">
+            <input class="svc-search" id="svcSearch" placeholder="Поиск по названию" oninput="filterSvc(this.value)">
+            <div class="svc-list" id="svcList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="setup-list" style="margin-top:6px">
+        <div class="setup-item"><span class="step-num">1</span><div class="stext"><h3>Создайте и скопируйте API-ключ</h3><p>В личном кабинете выбранного топливного сервиса создайте API-ключ и скопируйте его (раздел настроек доступа в каждом сервисе может называться по-разному).</p></div></div>
+        <div class="setup-item"><span class="step-num">2</span><div class="stext"><h3>Вставьте ключ в T-Fleet</h3><p>Вставьте скопированный ключ на следующем шаге. Мы будем работать с вашими данными от вашего имени.</p></div></div>
+      </div>
+      <div class="security" style="margin-top:14px"><span class="sico">🔒</span><div><strong>Важно</strong>Ключи хранятся в зашифрованном виде. Инициировать изменения в личном кабинете сервиса можете только вы — из интерфейса T-Fleet. Мы не производим списаний с балансов лицевых счетов: все операции с денежными средствами под вашим контролем.</div></div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="goKey()">Ввести API-ключ</button></div></div>`;
+  }
+  if(state.modal==='source_key'){
+    const s=selService();
+    html=`<div class="modal"><div class="modal-head"><h2>Введите API-ключ · ${s.name}</h2><button class="close" onclick="closeModal()">×</button></div>
+      <div class="form-row"><label for="apikey">API-ключ</label>
+        <input class="input" id="apikey" placeholder="Вставьте ключ из личного кабинета ${s.name}" value="${setup.keyBuffer||''}" aria-describedby="keyErr" oninput="document.getElementById('keyErr').style.display='none';this.classList.remove('error');this.removeAttribute('aria-invalid')">
+      </div>
+      <div class="alert" id="keyErr" style="display:none">невалидный API-ключ, проверьте корректность данных</div>
+      <div class="notice">Ключ зашифрован и доступен только владельцу кабинета. Вы сможете его заменить или удалить в любой момент. Ключ должен содержать не менее 10 символов: латинские буквы, цифры и знак «-».</div>
+      <div class="modal-footer"><button class="btn white" onclick="state.modal='source';render()">← Назад</button><button class="btn primary" onclick="startSync()">Продолжить</button></div></div>`;
+  }
+  if(state.modal==='edit_key'){
+    const s=selService();
+    const cur=(setup.sources.find(x=>x.id===s.id)||{}).key||'';
+    html=`<div class="modal"><div class="modal-head"><h2>Изменить API-ключ · ${s.name}</h2><button class="close" onclick="closeModal()">×</button></div>
+      <div class="form-row"><label for="apikey">API-ключ</label>
+        <input class="input" id="apikey" value="${setup.keyBuffer||cur}" oninput="document.getElementById('keyErr').style.display='none'">
+      </div>
+      <div class="alert" id="keyErr" style="display:none">невалидный API-ключ, проверьте корректность данных</div>
+      <div class="notice">Ключ зашифрован и доступен только владельцу кабинета. Действуют те же правила, что и при первичном добавлении: не менее 10 символов — латинские буквы, цифры и знак «-».</div>
+      <div class="modal-footer"><button class="btn white" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="editSubmit()">Продолжить</button></div></div>`;
+  }
+  if(state.modal==='confirmReplace'){
+    const s=selService();
+    html=`<div class="modal" style="width:460px"><div class="modal-head"><h2>Источник уже подключён</h2><button class="close" onclick="closeModal()">×</button></div>
+      <p style="color:#5a5f67;line-height:1.6;margin:0">Источник «${s.name}» уже подключён. Новый API-ключ заменит текущий. Продолжить?</p>
+      <div class="modal-footer"><button class="btn white" onclick="state.modal='source_key';render()">Отмена</button><button class="btn primary" onclick="confirmReplaceGo()">Заменить ключ</button></div></div>`;
+  }
+  if(state.modal==='sync'){
+    const s=selService();
+    html=`<div class="modal"><div class="modal-head"><h2>Синхронизация данных</h2><button class="close" onclick="closeModal()">×</button></div>
+      <p class="muted">${setup.editingId?'Обновляем ключ сервиса '+s.name+' и проверяем доступ.':'Подключаем '+s.name+' и загружаем данные о заправках, транспортных средствах и водителях.'}</p>
+      <div class="sync-ok" id="syncMsg" style="display:none">Источник успешно подключен</div>
+      <div class="sync-steps" id="syncSteps">
+        <div class="sync-step"><span class="spin" id="sp1"></span><span>Проверка ключа и прав доступа</span><span class="st" id="st1"></span></div>
+        <div class="sync-step"><span class="spin" id="sp2"></span><span>Получение данных о заправках</span><span class="st" id="st2"></span></div>
+        <div class="sync-step"><span class="spin" id="sp3"></span><span>Сохранение в единой модели данных</span><span class="st" id="st3"></span></div>
+      </div>
+      <div class="modal-footer"><button class="btn primary" id="syncDone" disabled onclick="finishSync()">Готово</button></div></div>`;
+    setTimeout(runSync,400);
+  }
+  if(state.modal==='confirmRemove'){
+    html=`<div class="modal" style="width:440px"><div class="modal-head"><h2>Удалить источник?</h2><button class="close" onclick="closeModal()">×</button></div>
+      <p style="color:#5a5f67;line-height:1.6;margin:0">Точно хотите удалить источник? Данные из него перестанут поступать в T-Fleet. Ранее загруженные данные будут очищены.</p>
+      <div class="modal-footer"><button class="btn white" onclick="closeModal()">Отмена</button><button class="btn danger" onclick="confirmRemove()">Удалить источник</button></div></div>`;
+  }
+  if(state.modal==='fleet'){ html=fleetModal(); }
+  if(state.modal==='entity'){ html=entityModal(); }
+  if(state.modal==='editEntity'){ html=editEntityModal(); }
+  if(state.modal==='rmEntity'){ html=rmEntityModal(); }
+  if(state.modal==='limit'){ html=limitModal(); }
+  root.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-label="Диалоговое окно" onclick="if(event.target===this)closeModal()">${html}</div>`;
+  const f=root.querySelector('.close,.btn.primary,.btn'); if(f&&f.focus)f.focus();
+}
+
+function startSync(){
+  const k=(d('apikey')?d('apikey').value:'').trim();
+  const el=d('apikey');
+  if(!/^[A-Za-z0-9-]{10,}$/.test(k)){
+    d('keyErr').style.display='block';
+    if(el){el.classList.add('error');el.setAttribute('aria-invalid','true');}
+    return;
+  }
+  if(el){el.classList.remove('error');el.removeAttribute('aria-invalid');}
+  setup.keyBuffer=k;
+  if(setup.sources.some(x=>x.id===setup.pendingId)){
+    state.modal='confirmReplace'; render(); return;
+  }
+  state.modal='sync'; render();
+}
+function confirmReplaceGo(){state.modal='sync';render();}
+function editSubmit(){
+  const k=(d('apikey')?d('apikey').value:'').trim();
+  if(!/^[A-Za-z0-9-]{10,}$/.test(k)){
+    d('keyErr').style.display='block'; return;
+  }
+  setup.keyBuffer=k;
+  state.modal='sync'; render();
+}
+function runSync(){
+  const steps=[1,2,3];
+  let i=0;
+  const go=()=>{
+    if(i>=steps.length){
+      setTimeout(()=>{
+        d('syncDone').disabled=false;
+        addSource(selService());
+        d('syncMsg').textContent=setup.editingId?'Ключ успешно обновлён':'Источник успешно подключен';
+        d('syncMsg').style.display='flex';
+        d('syncSteps').style.display='none';
+      },300);
+      return;
+    }
+    const sp=d('sp'+steps[i]), st=d('st'+steps[i]);
+    sp.className='spin load'; st.className='st'; st.textContent='';
+    setTimeout(()=>{
+      sp.className='spin ok'; st.className='st ok'; st.textContent='✓';
+      i++; go();
+    },850);
+  };
+  setTimeout(go,400);
+}
+function addSource(s){
+  const rec={...s,key:setup.keyBuffer};
+  const idx=setup.sources.findIndex(x=>x.id===s.id);
+  if(idx>=0){setup.sources[idx]=rec;}
+  else{setup.sources.push(rec);}
+}
+function finishSync(){setup.editingId=null;setup.keyBuffer='';closeModal();}
+
+/* ================== Автопарк / авто, водители и карты (О3) ================== */
+function pageFleet(){
+  if(setup.sources.length===0) return `<div class="page-heading"><h1>Автопарк</h1></div><div class="card"><div class="empty"><div class="big-ico">🚚</div><h2>Сначала подключите источник</h2><p>Чтобы получать данные о транспорте и водителях, подключите топливный сервис.</p><button class="btn primary" onclick="go('sources')">Подключить сервис</button></div></div>`;
+  const tabs=`<div class="fleet-tabs">
+    <button class="fleet-tab ${state.fleetTab==='vehicles'?'active':''}" onclick="setFleetTab('vehicles')">Транспортные средства</button>
+    <button class="fleet-tab ${state.fleetTab==='drivers'?'active':''}" onclick="setFleetTab('drivers')">Водители</button>
+    <button class="fleet-tab ${state.fleetTab==='cards'?'active':''}" onclick="setFleetTab('cards')">Топливные карты</button>
+  </div>`;
+  const heading=`<div class="page-heading"><div><h1>Автопарк</h1><div class="muted" style="font-size:13px">Транспорт, водители и топливные карты</div></div><button class="btn primary" onclick="openFleet()">+ Добавить водителя или авто</button></div>`;
+  let body;
+  if(state.fleetTab==='vehicles'){
+    body = setup.vehicles.length
+      ? `<div class="table-wrap"><table class="list-table"><thead><tr><th>Транспорт / Госномер</th><th>Водитель</th><th>Источники</th></tr></thead><tbody>${setup.vehicles.map(v=>`<tr class="clickable" onclick="openEntity('vehicle','${v.id}')"><td><strong>${v.name}</strong><span class="sub">${v.make}</span></td><td>${v.driver||'—'}</td><td>${v.sources.map(svcName).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
+      : emptyBlock('🚚','Данные подгружаются','Данные о транспортных средствах появятся в T-Fleet автоматически после синхронизации с подключёнными источниками. Интеграция выполняется каждые 5 минут.');
+  }else if(state.fleetTab==='drivers'){
+    body = setup.drivers.length
+      ? `<div class="table-wrap"><table class="list-table"><thead><tr><th>Водитель</th><th>Транспорт</th><th>Источники</th></tr></thead><tbody>${setup.drivers.map(d=>`<tr class="clickable" onclick="openEntity('driver','${d.id}')"><td><strong>${d.name}</strong></td><td>${d.vehicle||'—'}</td><td>${d.sources.map(svcName).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
+      : emptyBlock('🧍','Данные подгружаются','Данные о водителях появятся в T-Fleet автоматически после синхронизации с подключёнными источниками. Интеграция выполняется каждые 5 минут.');
+  }else{
+    body = setup.cards.length
+      ? `<div class="table-wrap"><table class="list-table"><thead><tr><th>Карта</th><th>Водитель / авто</th><th>Источники</th></tr></thead><tbody>${setup.cards.map(c=>`<tr><td><strong>${c.num}</strong></td><td>${c.driver||'—'}</td><td>${c.sources.map(svcName).join(', ')}</td></tr>`).join('')}</tbody></table></div>`
+      : emptyBlock('💳','Данные подгружаются','Данные о топливных картах появятся в T-Fleet автоматически после синхронизации с подключёнными источниками. Интеграция выполняется каждые 5 минут.');
+  }
+  return heading+tabs+body;
+}
+function setFleetTab(t){state.fleetTab=t;render();}
+function openFleet(){
+  if(!state.fleetForm) state.fleetForm={};
+  if(!state.fleetForm.sources) state.fleetForm.sources=setup.sources.map(s=>s.id);
+  state.fleetErr=''; state.modal='fleet'; render();
+}
+function setFleetMode(m){state.fleetMode=m;state.fleetErr='';render();}
+function sf(id,val){state.fleetForm=state.fleetForm||{};state.fleetForm[id]=val;}
+function setSrc(id,checked){
+  state.fleetForm.sources=state.fleetForm.sources||[];
+  if(checked){if(!state.fleetForm.sources.includes(id))state.fleetForm.sources.push(id);}
+  else{state.fleetForm.sources=state.fleetForm.sources.filter(x=>x!==id);}
+  const dr=setup.drivers.find(d=>d.name===(state.fleetForm.vdriver||''));
+  if(dr&&shared(state.fleetForm.sources,dr.sources).length===0)state.fleetForm.vdriver='';
+  const vh=setup.vehicles.find(v=>v.name===(state.fleetForm.fvehicle||''));
+  if(vh&&shared(state.fleetForm.sources,vh.sources).length===0)state.fleetForm.fvehicle='';
+  render();
+}
+function selAllSources(){state.fleetForm.sources=setup.sources.map(s=>s.id);render();}
+function clearAllSources(){state.fleetForm.sources=[];render();}
+function getSelSources(){return state.fleetForm.sources||[];}
+function ensureDriver(name,sources,phone){
+  let d=setup.drivers.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(d){d.sources=[...new Set([...d.sources,...sources])];if(phone&&!d.phone)d.phone=phone;return d;}
+  const nd={id:'d'+Date.now()+Math.random(),name,phone:phone||'',vehicle:'',sources:[...sources]};
+  setup.drivers.push(nd);return nd;
+}
+function ensureVehicle(name,make,plate,sources){
+  let v=setup.vehicles.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(v){v.sources=[...new Set([...v.sources,...sources])];if(!v.make&&make)v.make=make;if(!v.plate&&plate)v.plate=plate;return v;}
+  const nv={id:'v'+Date.now()+Math.random(),name,make:make||'',plate:plate||'',driver:'',sources:[...sources]};
+  setup.vehicles.push(nv);return nv;
+}
+function fleetModal(){
+  const isV=state.fleetMode==='vehicle';
+  const f=state.fleetForm||{};
+  const srcSel=f.sources||[];
+  const allSel=setup.sources.length>0&&srcSel.length===setup.sources.length;
+  const srcChecks=setup.sources.map(s=>`<label class="src-check"><input type="checkbox" name="src" value="${s.id}" ${srcSel.includes(s.id)?'checked':''} onchange="setSrc(this.value,this.checked)">${mlogo(s)}<span>${s.name}</span></label>`).join('');
+  const availDrivers=setup.drivers.filter(d=>shared(f.sources||[],d.sources).length>0);
+  const drOpts=`<option value="" disabled ${(!f.vdriver||f.vdriver==='new')?'selected':''}>Выбрать водителя</option>`+`<option value="new" ${f.vdriver==='new'?'selected':''}>+ Новый водитель</option>`+(availDrivers.length?availDrivers.map(d=>`<option value="${d.name}" ${f.vdriver===d.name?'selected':''}>${d.name}</option>`).join(''):'');
+  const availVehicles=setup.vehicles.filter(v=>shared(f.sources||[],v.sources).length>0);
+  const vehOpts=`<option value="" disabled ${(!f.fvehicle||f.fvehicle==='new')?'selected':''}>Выбрать авто</option>`+`<option value="new" ${f.fvehicle==='new'?'selected':''}>+ Новое авто</option>`+(availVehicles.length?availVehicles.map(v=>`<option value="${v.name}" ${f.fvehicle===v.name?'selected':''}>${v.name}</option>`).join(''):'');
+  const body=isV?`
+    <div class="form-grid">
+      <div class="form-row"><label>Марка и модель</label><input class="input" id="vmake" value="${f.vmake||''}" oninput="sf('vmake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+      <div class="form-row"><label>Госномер</label><input class="input" id="vplate" value="${f.vplate||''}" oninput="sf('vplate',this.value)" placeholder="А123ВС777"></div>
+    </div>
+    <div class="form-row"><label>Водитель</label><select id="vdriver" onchange="sf('vdriver',this.value);document.getElementById('vdnew').style.display=this.value==='new'?'block':'none'">${drOpts}</select></div>
+    <div class="form-row" id="vdnew" style="display:${f.vdriver==='new'?'block':'none'}">
+      <div class="form-grid">
+        <div class="form-row"><label>ФИО (необязательно)</label><input class="input" id="vnewdriver" value="${f.vnewdriver||''}" oninput="sf('vnewdriver',this.value)" placeholder="ФИО водителя"></div>
+        <div class="form-row"><label>Телефон</label><input class="input" id="vnewphone" value="${f.vnewphone||''}" oninput="sf('vnewphone',this.value)" placeholder="+7 900 000-00-00"></div>
+      </div>
+    </div>`
+  :`
+    <div class="form-grid">
+      <div class="form-row"><label>ФИО (необязательно)</label><input class="input" id="fname" value="${f.fname||''}" oninput="sf('fname',this.value)" placeholder="Напр. Иванов Иван"></div>
+      <div class="form-row"><label>Телефон</label><input class="input" id="fphone" value="${f.fphone||''}" oninput="sf('fphone',this.value)" placeholder="+7 900 000-00-00"></div>
+    </div>
+    <div class="form-row"><label>Транспорт</label><select id="fvehicle" onchange="sf('fvehicle',this.value);document.getElementById('fvnew').style.display=this.value==='new'?'block':'none'">${vehOpts}</select></div>
+    <div class="form-row" id="fvnew" style="display:${f.fvehicle==='new'?'block':'none'}">
+      <div class="form-grid">
+        <div class="form-row"><label>Марка и модель</label><input class="input" id="fnewmake" value="${f.fnewmake||''}" oninput="sf('fnewmake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+        <div class="form-row"><label>Госномер</label><input class="input" id="fnewplate" value="${f.fnewplate||''}" oninput="sf('fnewplate',this.value)" placeholder="А123ВС777"></div>
+      </div>
+    </div>`;
+  return `<div class="modal"><div class="modal-head"><h2>Добавить в автопарк</h2><button class="close" onclick="closeModal()">×</button></div>
+    ${state.fleetErr?`<div class="alert" style="margin-bottom:14px">${state.fleetErr}</div>`:''}
+    <div class="chips">
+      <button class="chip ${isV?'sel':''}" onclick="setFleetMode('vehicle')">Добавить авто</button>
+      <button class="chip ${!isV?'sel':''}" onclick="setFleetMode('driver')">Добавить водителя</button>
+    </div>
+    <div class="form-row"><label>Применить к источникам</label><div class="src-tools"><button class="btn link" onclick="${allSel?'clearAllSources()':'selAllSources()'}">${allSel?'Снять выбор':'Выбрать все'}</button></div><div class="src-checks">${srcChecks}</div></div>
+    ${body}
+    <div class="notice">Изменения применяются к выбранным источникам.</div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="${isV?'addFleetVehicle()':'addFleetDriver()'}">Добавить</button></div></div>`;
+}
+function nextDriverNum(){
+  let max=0;
+  setup.drivers.forEach(d=>{const m=/^Водитель (\d+)$/.exec(d.name);if(m){const n=+m[1];if(n>max)max=n;}});
+  return max+1;
+}
+function addFleetVehicle(){
+  const f=state.fleetForm||{};
+  const make=(f.vmake||'').trim(),plate=(f.vplate||'').trim();
+  if(!make){state.fleetErr='Укажите марку и модель';render();return;}
+  const name=make+(plate?' · '+plate:'');
+  const vsrc=getSelSources();
+  if(!vsrc.length){state.fleetErr='Выберите хотя бы один источник';render();return;}
+  let dname='',phone='';
+  if((f.vdriver||'')==='new'){
+    phone=(f.vnewphone||'').trim();
+    if(!phone){state.fleetErr='Укажите телефон водителя';render();return;}
+    dname=(f.vnewdriver||'').trim()||('Водитель '+nextDriverNum());
+  }else{
+    dname=f.vdriver||'';
+  }
+  const v=ensureVehicle(name,make,plate,vsrc);
+  if(dname){const dr=ensureDriver(dname,vsrc,phone);v.driver=dr.name;dr.vehicle=v.name;}
+  state.fleetErr='';state.fleetForm=null;closeModal();render();toast('Авто добавлено');
+}
+function addFleetDriver(){
+  const f=state.fleetForm||{};
+  const dname=(f.fname||'').trim()||('Водитель '+nextDriverNum());
+  const phone=(f.fphone||'').trim();
+  if(!phone){state.fleetErr='Укажите телефон водителя';render();return;}
+  const vsrc=getSelSources();
+  if(!vsrc.length){state.fleetErr='Выберите хотя бы один источник';render();return;}
+  let vname='';
+  if((f.fvehicle||'')==='new'){
+    const mk=(f.fnewmake||'').trim(),pl=(f.fnewplate||'').trim();
+    vname=mk+(pl?' · '+pl:'');
+  }else{
+    vname=f.fvehicle||'';
+  }
+  const dr=ensureDriver(dname,vsrc,phone);
+  if(vname){const v=ensureVehicle(vname,'','',vsrc);v.driver=dr.name;dr.vehicle=v.name;}
+  state.fleetErr='';state.fleetForm=null;closeModal();render();toast('Водитель добавлен');
+}
+function openEntity(kind,id){state.editingEntity={kind,id};state.modal='entity';render();}
+function entityModal(){
+  const {kind,id}=state.editingEntity;
+  const isV=kind==='vehicle';
+  const e=isV?setup.vehicles.find(v=>v.id===id):setup.drivers.find(d=>d.id===id);
+  if(!e) return '<div class="modal"></div>';
+  const link=isV?(e.driver||'—'):(e.vehicle||'—');
+  const phoneLine=!isV?`<div class="entity-line"><span>Телефон</span><span>${e.phone||'—'}</span></div>`:'';
+  return `<div class="modal"><div class="modal-head"><h2>${isV?'Авто':'Водитель'}</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="entity-line"><span>${isV?'Транспорт':'ФИО'}</span><span><strong>${e.name}</strong></span></div>
+    ${phoneLine}
+    <div class="entity-line"><span>${isV?'Водитель':'Транспорт'}</span><span>${link}</span></div>
+    <div class="entity-line"><span>Источники</span><span>${e.sources.map(svcName).join(', ')}</span></div>
+    <div class="modal-footer"><button class="btn white" onclick="editEntity('${kind}','${id}')">Изменить</button><button class="btn danger" onclick="rmEntity('${kind}','${id}')">Удалить</button><button class="btn" onclick="closeModal()">Закрыть</button></div></div>`;
+}
+function editEntity(kind,id){
+  state.editingEntity={kind,id};
+  const e=kind==='vehicle'?setup.vehicles.find(v=>v.id===id):setup.drivers.find(d=>d.id===id);
+  state.editForm={sources:[...(e.sources||[])],selDriver:e.driver||'',selVehicle:e.vehicle||'',newDrName:'',newDrPhone:'',newVehMake:'',newVehPlate:'',emake:e.make||'',eplate:e.plate||'',ename:e.name||'',ephone:e.phone||''};
+  state.modal='editEntity'; render();
+}
+function editSet(prop,val){state.editForm=state.editForm||{};state.editForm[prop]=val;}
+function editSrc(id,checked){
+  state.editForm.sources=state.editForm.sources||[];
+  if(checked){if(!state.editForm.sources.includes(id))state.editForm.sources.push(id);}
+  else{state.editForm.sources=state.editForm.sources.filter(x=>x!==id);}
+  const dr=setup.drivers.find(d=>d.name===(state.editForm.selDriver||''));
+  if(dr&&shared(state.editForm.sources,dr.sources).length===0)state.editForm.selDriver='';
+  const vh=setup.vehicles.find(v=>v.name===(state.editForm.selVehicle||''));
+  if(vh&&shared(state.editForm.sources,vh.sources).length===0)state.editForm.selVehicle='';
+  render();
+}
+function editEntityModal(){
+  const {kind,id}=state.editingEntity;
+  const isV=kind==='vehicle';
+  const ef=state.editForm||{};
+  const srcSel=ef.sources||[];
+  const srcChecks=setup.sources.map(s=>`<label class="src-check"><input type="checkbox" name="esrc" value="${s.id}" ${srcSel.includes(s.id)?'checked':''} onchange="editSrc(this.value,this.checked)">${mlogo(s)}<span>${s.name}</span></label>`).join('');
+  let fields;
+  if(isV){
+    const availDr=setup.drivers.filter(d=>shared(srcSel,d.sources).length>0);
+    const drOpts=`<option value="" disabled ${(!ef.selDriver||ef.selDriver==='new')?'selected':''}>Выбрать водителя</option>`+`<option value="new" ${ef.selDriver==='new'?'selected':''}>+ Новый водитель</option>`+(availDr.length?availDr.map(d=>`<option value="${d.name}" ${ef.selDriver===d.name?'selected':''}>${d.name}</option>`).join(''):'');
+    fields=`
+      <div class="form-grid">
+        <div class="form-row"><label>Марка и модель</label><input class="input" id="emake" value="${ef.emake||''}" oninput="editSet('emake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+        <div class="form-row"><label>Госномер</label><input class="input" id="eplate" value="${ef.eplate||''}" oninput="editSet('eplate',this.value)" placeholder="А123ВС777"></div>
+      </div>
+      <div class="form-row"><label>Водитель</label><select id="edriver" onchange="editSet('selDriver',this.value);document.getElementById('ednew').style.display=this.value==='new'?'block':'none'">${drOpts}</select></div>
+      <div class="form-row" id="ednew" style="display:${ef.selDriver==='new'?'block':'none'}">
+        <div class="form-grid">
+          <div class="form-row"><label>ФИО (необязательно)</label><input class="input" id="ednewName" value="${ef.newDrName||''}" oninput="editSet('newDrName',this.value)" placeholder="ФИО водителя"></div>
+          <div class="form-row"><label>Телефон</label><input class="input" id="ednewPhone" value="${ef.newDrPhone||''}" oninput="editSet('newDrPhone',this.value)" placeholder="+7 900 000-00-00"></div>
+        </div>
+      </div>`;
+  }else{
+    const availVh=setup.vehicles.filter(v=>shared(srcSel,v.sources).length>0);
+    const vehOpts=`<option value="" disabled ${(!ef.selVehicle||ef.selVehicle==='new')?'selected':''}>Выбрать авто</option>`+`<option value="new" ${ef.selVehicle==='new'?'selected':''}>+ Новое авто</option>`+(availVh.length?availVh.map(v=>`<option value="${v.name}" ${ef.selVehicle===v.name?'selected':''}>${v.name}</option>`).join(''):'');
+    fields=`
+      <div class="form-grid">
+        <div class="form-row"><label>ФИО водителя</label><input class="input" id="ename" value="${ef.ename||''}" oninput="editSet('ename',this.value)"></div>
+        <div class="form-row"><label>Телефон</label><input class="input" id="ephone" value="${ef.ephone||''}" oninput="editSet('ephone',this.value)" placeholder="+7 900 000-00-00"></div>
+      </div>
+      <div class="form-row"><label>Транспорт</label><select id="evehicle" onchange="editSet('selVehicle',this.value);document.getElementById('evnew').style.display=this.value==='new'?'block':'none'">${vehOpts}</select></div>
+      <div class="form-row" id="evnew" style="display:${ef.selVehicle==='new'?'block':'none'}">
+        <div class="form-grid">
+          <div class="form-row"><label>Марка и модель</label><input class="input" id="evnewMake" value="${ef.newVehMake||''}" oninput="editSet('newVehMake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+          <div class="form-row"><label>Госномер</label><input class="input" id="evnewPlate" value="${ef.newVehPlate||''}" oninput="editSet('newVehPlate',this.value)" placeholder="А123ВС777"></div>
+        </div>
+      </div>`;
+  }
+  return `<div class="modal"><div class="modal-head"><h2>Изменить ${isV?'авто':'водителя'}</h2><button class="close" onclick="closeModal()">×</button></div>
+    ${fields}
+    <div class="form-row"><label>Применить к источникам</label><div class="src-checks">${srcChecks}</div></div>
+    <div class="modal-footer"><button class="btn white" onclick="state.modal='entity';render()">← Назад</button><button class="btn primary" onclick="saveEntityEdit()">Сохранить</button></div></div>`;
+}
+function saveEntityEdit(){
+  const {kind,id}=state.editingEntity;
+  const ef=state.editForm||{};
+  const srcs=ef.sources||[];
+  if(!srcs.length){toast('Выберите хотя бы один источник');return;}
+  if(kind==='vehicle'){
+    const v=setup.vehicles.find(x=>x.id===id); if(!v) return;
+    const make=(ef.emake||'').trim(), plate=(ef.eplate||'').trim();
+    v.name=make+(plate?' · '+plate:''); v.make=make; v.plate=plate; v.sources=srcs;
+    const dn=ef.selDriver||'';
+    if(dn==='new'){
+      const phone=(ef.newDrPhone||'').trim();
+      if(!phone){toast('Укажите телефон водителя');return;}
+      const dname=(ef.newDrName||'').trim()||('Водитель '+nextDriverNum());
+      const dr=ensureDriver(dname,srcs,phone);v.driver=dr.name;dr.vehicle=v.name;
+    }else if(dn){
+      const dr=ensureDriver(dn,srcs);v.driver=dr.name;dr.vehicle=v.name;
+    }else{
+      v.driver='';
+    }
+  }else{
+    const dr2=setup.drivers.find(x=>x.id===id); if(!dr2) return;
+    dr2.name=(ef.ename||'').trim()||('Водитель '+nextDriverNum()); dr2.phone=(ef.ephone||'').trim(); dr2.sources=srcs;
+    const vn=ef.selVehicle||'';
+    if(vn==='new'){
+      const mk=(ef.newVehMake||'').trim(),pl=(ef.newVehPlate||'').trim();
+      const vname=mk+(pl?' · '+pl:'');
+      if(vname){const v=ensureVehicle(vname,'','',srcs);v.driver=dr2.name;dr2.vehicle=v.name;}
+      else{dr2.vehicle='';}
+    }else if(vn){
+      const v=ensureVehicle(vn,'','',srcs);v.driver=dr2.name;dr2.vehicle=v.name;
+    }else{
+      dr2.vehicle='';
+    }
+  }
+  state.editingEntity=null;state.editForm=null;closeModal();render();toast('Изменения сохранены');
+}
+function rmEntity(kind,id){state.editingEntity={kind,id};state.modal='rmEntity';render();}
+function rmEntityModal(){
+  const {kind,id}=state.editingEntity;
+  const isV=kind==='vehicle';
+  const e=isV?setup.vehicles.find(v=>v.id===id):setup.drivers.find(d=>d.id===id);
+  const srcSel=e.sources||[];
+  const srcChecks=setup.sources.map(s=>`<label class="src-check"><input type="checkbox" name="rsrc" value="${s.id}" ${srcSel.includes(s.id)?'checked':''}>${mlogo(s)}<span>${s.name}</span></label>`).join('');
+  return `<div class="modal" style="width:480px"><div class="modal-head"><h2>Удалить ${isV?'авто':'водителя'}</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="alert"><div><strong>Точно хотите удалить – данные будут скорректированы во всех выбранных источниках</strong></div></div>
+    <p style="color:#5a5f67;line-height:1.6;margin:0 0 10px">Выберите, в каких источниках удалить данные.</p>
+    <div class="src-checks">${srcChecks}</div>
+    <div class="modal-footer"><button class="btn white" onclick="state.modal='entity';render()">← Назад</button><button class="btn danger" onclick="confirmEntityRemove()">Удалить</button></div></div>`;
+}
+function confirmEntityRemove(){
+  const {kind,id}=state.editingEntity;
+  const srcs=Array.from(document.querySelectorAll('input[name="rsrc"]:checked')).map(i=>i.value);
+  if(!srcs.length){toast('Выберите хотя бы один источник');return;}
+  if(kind==='vehicle'){
+    const v=setup.vehicles.find(x=>x.id===id); if(!v) return;
+    v.sources=v.sources.filter(s=>!srcs.includes(s));
+    if(v.sources.length===0){setup.vehicles=setup.vehicles.filter(x=>x.id!==id);}
+  }else{
+    const dr2=setup.drivers.find(x=>x.id===id); if(!dr2) return;
+    dr2.sources=dr2.sources.filter(s=>!srcs.includes(s));
+    if(dr2.sources.length===0){setup.drivers=setup.drivers.filter(x=>x.id!==id);}
+  }
+  state.editingEntity=null;closeModal();render();toast('Удалено');
+}
+
+/* ================== Лимиты (О4) ================== */
+function limitAmount(entity,kind,src){
+  const l=setup.limits.find(x=>x.entity===entity&&x.kind===kind&&x.src===src);
+  return l?l.amount:null;
+}
+function pageLimits(){
+  if(setup.sources.length===0) return `<div class="page-heading"><h1>Лимиты</h1></div><div class="card"><div class="empty"><div class="big-ico">⛽</div><h2>Сначала подключите источник</h2><p>Настройка лимитов доступна после подключения топливного сервиса.</p><button class="btn primary" onclick="go('sources')">Подключить сервис</button></div></div>`;
+  if(autoparkEmpty()) return `
+  <div class="page-heading"><div><h1>Лимиты</h1><div class="muted" style="font-size:13px">Контроль лимитов водителей и транспортных средств</div></div></div>
+  <div class="card"><div class="empty"><div class="big-ico">⛽</div><h2>Лимиты появятся после данных об автопарке</h2><p>Лимиты подтягиваются автоматически вместе с данными о водителях и транспортных средствах по интеграции (каждые 5 минут). Ручная настройка станет доступна, когда в Автопарке появятся данные.</p></div></div>`;
+  const isDr=state.limitsTab==='drivers';
+  const entities=isDr?setup.drivers:setup.vehicles;
+  const tabs=`<div class="fleet-tabs">
+    <button class="fleet-tab ${isDr?'active':''}" onclick="setLimitsTab('drivers')">Водители</button>
+    <button class="fleet-tab ${!isDr?'active':''}" onclick="setLimitsTab('vehicles')">Транспортные средства</button>
+  </div>`;
+  const btn=entities.length?`<button class="btn primary" onclick="openLimit()">+ Настроить лимит</button>`:'';
+  const heading=`<div class="page-heading"><div><h1>Лимиты</h1><div class="muted" style="font-size:13px">Контроль лимитов водителей и транспортных средств</div></div>${btn}</div>`;
+  if(entities.length===0) return heading+tabs+emptyBlock(isDr?'🧍':'🚚','Данные подгружаются','Данные появятся в T-Fleet автоматически после синхронизации с подключёнными источниками. Интеграция выполняется каждые 5 минут.');
+  const srcCols=setup.sources.map(s=>`<th><span style="display:inline-flex;align-items:center;gap:7px">${mlogo(s)}${s.name}</span></th>`).join('');
+  const rows=entities.map(e=>{
+    let sub='';
+    if(isDr&&e.vehicle){const v=setup.vehicles.find(x=>x.name===e.vehicle);if(v)sub=`<a class="ent-link" onclick="openEntity('vehicle','${v.id}')">${v.name}</a>`;}
+    if(!isDr&&e.driver){const dr=setup.drivers.find(x=>x.name===e.driver);if(dr)sub=`<a class="ent-link" onclick="openEntity('driver','${dr.id}')">${dr.name}</a>`;}
+    const cells=setup.sources.map(s=>{
+      const linked=e.sources.includes(s.id);
+      if(!linked) return `<td class="muted" style="text-align:center">—</td>`;
+      const amt=limitAmount(e.name,isDr?'driver':'vehicle',s.id);
+      if(amt==null) return `<td><span class="muted">—</span></td>`;
+      return `<td><b>${amt.toLocaleString('ru-RU')} ₽</b><div class="progress" style="min-width:90px;margin-top:6px"><span style="width:0%"></span></div><div class="sub">Остаток: ${amt.toLocaleString('ru-RU')} ₽</div></td>`;
+    }).join('');
+    return `<tr><td><strong>${e.name}</strong>${sub}</td>${cells}<td><button class="btn link" onclick="openLimitFor('${e.name}')">Настроить</button></td></tr>`;
+  }).join('');
+  return heading+tabs+`
+  <div class="table-wrap"><table class="list-table"><thead><tr><th>${isDr?'Водитель':'Авто'}</th>${srcCols}<th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="notice" style="margin-top:16px">Лимиты подтягиваются по интеграции каждые 5 минут. Вы также можете настроить лимиты вручную — лимит доступен только в источниках, к которым привязаны водитель/авто.</div>`;
+}
+function setLimitsTab(t){state.limitsTab=t;render();}
+function openLimit(){state.limitEnt=null;state.modal='limit';render();}
+function openLimitFor(name){state.limitEnt=name;state.modal='limit';render();}
+function updateLimitSrcs(ent){
+  const isDr=state.limitsTab!=='vehicles';
+  const e=isDr?setup.drivers.find(d=>d.name===ent):setup.vehicles.find(v=>v.name===ent);
+  const el=d('lsrcs'); if(!el) return;
+  el.innerHTML=(e&&e.sources.length?setup.sources.filter(s=>e.sources.includes(s.id)).map(s=>`<label class="src-check"><input type="checkbox" name="lsrc" value="${s.id}" checked>${mlogo(s)}<span>${s.name}</span></label>`).join(''):'<span class="muted" style="font-size:13px">У сущности нет привязанных источников</span>');
+}
+function limitModal(){
+  const isDr=state.limitsTab!=='vehicles';
+  const entities=isDr?setup.drivers:setup.vehicles;
+  const kind=isDr?'driver':'vehicle';
+  const selEnt=state.limitEnt||(entities[0]?entities[0].name:'');
+  const entOpts=entities.map(e=>`<option value="${kind}|${e.name}" ${e.name===selEnt?'selected':''}>${isDr?('Водитель: '+e.name):('авто: '+e.name)}</option>`).join('');
+  const html=`<div class="modal"><div class="modal-head"><h2>Настроить лимит</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="form-row"><label>${isDr?'Водитель':'Транспортное средство'}</label><select id="lent" onchange="updateLimitSrcs(this.value.split('|')[1])">${entOpts}</select></div>
+    <div class="form-row"><label>Месячный лимит, ₽</label><input class="input" id="lamount" type="number" min="1000" step="500" value="30000"></div>
+    <div class="form-row"><label>Применить к источникам</label><div class="src-checks" id="lsrcs"></div></div>
+    <div class="notice">Лимиты также подтягиваются автоматически по интеграции. Лимит можно настроить только в источниках, к которым привязан водитель/авто.</div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveLimit()">Сохранить лимит</button></div></div>`;
+  setTimeout(()=>updateLimitSrcs(selEnt),0);
+  return html;
+}
+function saveLimit(){
+  const [kind,ent]=d('lent').value.split('|');
+  const amount=+d('lamount').value;
+  const srcs=Array.from(document.querySelectorAll('input[name="lsrc"]:checked')).map(i=>i.value);
+  if(!srcs.length){toast('Выберите хотя бы один источник');return;}
+  srcs.forEach(src=>{
+    const i=setup.limits.findIndex(x=>x.entity===ent&&x.kind===kind&&x.src===src);
+    if(i>=0)setup.limits[i].amount=amount;
+    else setup.limits.push({entity:ent,kind,src,amount});
+  });
+  closeModal();render();toast('Лимит сохранён');
+}
+
+/* ================== Разделы с пустыми состояниями ================== */
+function pageFuel(){
+  const empty=setup.sources.length===0;
+  return `<div class="page-heading"><h1>Заправки</h1></div><div class="card"><div class="empty"><div class="big-ico">🛢</div><h2>${empty?'Подключите источник, чтобы увидеть заправки':'Заправок пока нет'}</h2><p>${empty?'После подключения топливных сервисов здесь появится единая лента всех заправок.':'Данные о заправках со всех подключённых сервисов появятся автоматически. Синхронизация выполняется каждые 5 минут.'}</p>${empty?'<button class="btn primary" onclick="go(\'sources\')">Подключить сервис</button>':''}</div></div>`;}
+function pageAnalytics(){return `<div class="page-heading"><h1>Аналитика</h1></div><div class="card"><div class="empty"><div class="big-ico">📊</div><h2>Аналитика появится после накопления данных</h2><p>Когда накопятся данные о заправках, здесь будут доступны расходы, средняя цена по сетям и динамика.</p></div></div>`;}
+function pageReports(){return `<div class="page-heading"><h1>Отчёты</h1></div><div class="card"><div class="empty"><div class="big-ico">📄</div><h2>Отчётов пока нет</h2><p>Выгрузки для бухгалтерии станут доступны, когда появятся данные о заправках.</p></div></div>`;}
+function pageAccounts(){
+  const noSrc=setup.sources.length===0;
+  return `<div class="page-heading"><h1>Счета</h1></div><div class="card"><div class="empty"><div class="big-ico">💳</div><h2>${noSrc?'Лицевые счета не подключены':'Данные подгружаются'}</h2><p>${noSrc?'Балансы и пополнение появятся после подключения топливных сервисов.':'Данные о лицевых счетах появятся после синхронизации с подключёнными источниками. Интеграция выполняется каждые 5 минут.'}</p>${noSrc?'<button class="btn primary" onclick="go(\'sources\')">Подключить источник</button>':''}</div></div>`;
+}
+
+/* ================== служебные ================== */
+function go(page){state.page=page;render();}
+let _lastFocus=null;
+function closeModal(){if(_lastFocus&&_lastFocus.focus)_lastFocus.focus();state.modal=null;render();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.modal)closeModal();});
+function toast(msg){const t=d('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2600);}
+
+render();
+</script>
+
+<!-- PROTOTYPE PASSWORD GATE -->
+<style id="pgate-css">
+#pgate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+#pgate .pg-card{width:320px;display:flex;flex-direction:column;gap:14px}
+#pgate h1{margin:0;font-size:20px;line-height:28px;color:#101828}
+#pgate input{padding:10px 12px;font-size:16px;border:1px solid #d7dde8;border-radius:8px;outline:none;box-sizing:border-box;width:100%}
+#pgate input:focus{border-color:#0044ff;box-shadow:0 0 0 3px rgba(0,68,255,.15)}
+#pgate input.err{border-color:#f5222d}
+#pgate .pg-err{color:#f5222d;font-size:13px;min-height:18px;margin:0}
+#pgate button{padding:12px;font-size:16px;border:0;border-radius:8px;background:#0044ff;color:#fff;cursor:pointer;width:100%}
+#pgate button:hover{background:#0033cc}
+</style>
+<div id="pgate"><form class="pg-card" id="pgform">
+<h1>Введите пароль</h1>
+<input type="password" id="pgpass" placeholder="Пароль" autocomplete="off" autofocus>
+<p class="pg-err" id="pgerr"></p>
+<button type="submit">Войти</button>
+</form></div>
+<script>
+(function(){
+  var KEY='tfleet-proto-unlocked-at', PASS='1004', TTL=15*60*1000;
+  function unlocked(){try{return Date.now()-Number(localStorage.getItem(KEY))<TTL}catch(e){return false}}
+  var g=document.getElementById('pgate');
+  if(unlocked()){if(g)g.remove();return;}
+  var form=document.getElementById('pgform'),pass=document.getElementById('pgpass'),err=document.getElementById('pgerr');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(pass.value===PASS){try{localStorage.setItem(KEY,String(Date.now()))}catch(_){}var gg=document.getElementById('pgate');if(gg)gg.remove();}
+    else{err.textContent='Неверный пароль';pass.classList.add('err');pass.value='';pass.focus();}
+  });
+  pass.addEventListener('input',function(){err.textContent='';pass.classList.remove('err');});
+})();
+</script>
+</body></html>

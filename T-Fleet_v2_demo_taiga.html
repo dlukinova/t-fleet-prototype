@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T-Fleet — управление топливными расходами</title><meta name="description" content="Интерактивный прототип T-Fleet с демо-данными"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffdd2d'/%3E%3Cpath d='M7 8h18v5h-6v13h-6V13H7z'/%3E%3C/svg%3E"><style>
+:root{
+  --tui-base-01:#fff;--tui-base-02:#f6f7f9;--tui-base-03:#eceff3;--tui-base-04:#dfe3e8;--tui-base-05:#c8d0d8;
+  --tui-text-01:#1a1a1a;--tui-text-02:#79818b;--tui-text-03:#adb3bc;
+  --tui-primary:#ffdd2d;--tui-primary-hover:#ffd61f;--tui-primary-active:#e3c100;--tui-primary-text:#1a1a1a;
+  --tui-accent:#428bf9;--tui-accent-hover:#2f7bf0;--tui-accent-text:#fff;
+  --tui-positive:#3aa981;--tui-positive-fill:#e5f5ef;--tui-negative:#dd4c4c;--tui-negative-fill:#fde9e9;--tui-warning:#fcc521;--tui-warning-fill:#fdf3d9;--tui-info:#4da5ff;--tui-info-fill:#eaf3ff;
+  --tui-radius-s:.25rem;--tui-radius-m:.5rem;--tui-radius-l:1rem;
+  --tui-height-s:2rem;--tui-height-m:2.75rem;--tui-height-l:3.5rem;
+  --tui-font-text:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --ink:var(--tui-text-01);--muted:var(--tui-text-02);--line:var(--tui-base-03);--yellow:var(--tui-primary);--blue:var(--tui-accent);--green:var(--tui-positive);--red:var(--tui-negative);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--tui-base-02);color:var(--tui-text-01);font:14px/1.45 var(--tui-font-text)}button,input,select{font:inherit}button,a,select{cursor:pointer}button{border:0;background:none;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tui-accent);outline-offset:3px}a{color:var(--tui-accent)}button{transition:background .15s,transform .15s}
+.topbar{height:78px;padding:0 max(24px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:36px;white-space:nowrap;position:sticky;top:0;z-index:50}.shell-brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;letter-spacing:-.5px}.shell-mark{display:grid;place-items:center;background:linear-gradient(135deg,#e8e1cd,#d6ccb4);width:38px;height:40px;border-radius:10px;color:#555}.shell-mark b{background:white;border-radius:3px 3px 12px 12px;padding:2px 6px;font-size:18px}.shell-links{display:flex;align-items:center;gap:25px;color:#84868a;font-size:12px;flex:1}.shell-links strong{font-weight:500;color:#303234;border-bottom:2px solid #686b70;padding:29px 0}.top-right{font-size:12px;display:flex;align-items:center;gap:14px;margin-left:auto}.avatar{width:36px;height:36px;border-radius:50%;background:#e8ecf3;display:grid;place-items:center;font-size:12px;font-weight:700}.demo{background:#eef0f3;padding:5px 9px;border-radius:6px;font-size:12px;color:#686d75}
+.wrap{max-width:1200px;margin:0 auto;padding:34px 20px 60px}h1{font-size:30px;letter-spacing:-.4px;margin:0 0 6px}h2{font-size:20px;font-weight:600;margin:0}h3{font-size:17px;margin:0}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}.muted{color:var(--muted)}.sub{display:block;color:#8b9098;font-size:12px;margin-top:3px}.flex{display:flex;align-items:center;gap:10px}
+.btn{padding:0 1rem;height:var(--tui-height-m);border-radius:var(--tui-radius-m);background:var(--tui-base-02);color:var(--tui-text-01);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap;font-size:14px;border:1px solid transparent}.btn:hover{background:var(--tui-base-03)}.btn.primary{background:var(--tui-primary);color:var(--tui-primary-text);border-color:transparent}.btn.primary:hover{background:var(--tui-primary-hover)}.btn.primary:active{background:var(--tui-primary-active)}.btn.white{background:var(--tui-base-01);border:1px solid var(--tui-base-04);color:var(--tui-text-01)}.btn.white:hover{background:var(--tui-base-02)}.btn.link{background:none;color:var(--tui-accent);padding:0;border-color:transparent;height:auto}.btn.link:hover{background:none;color:var(--tui-accent-hover);text-decoration:underline}.btn.ghost{border:1px solid var(--tui-base-04);background:var(--tui-base-01);color:var(--tui-text-01)}.btn.danger{background:var(--tui-negative-fill);color:var(--tui-negative)}.btn.square{width:var(--tui-height-m);padding:0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--tui-base-01);border:1px solid var(--line);border-radius:var(--tui-radius-l);box-shadow:0 2px 8px #252b3610;padding:24px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 14px}
+.logo{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;font-size:16px;font-weight:900;letter-spacing:-1px;flex-shrink:0}.logo.l{background:#ed1b2f;color:white}.logo.r{background:#ffdc48;color:#202124}.logo.g{background:#1685cf;color:white}.logo.t{background:#ffdd2d;color:#111}.logo.o{background:#e9edf3;color:#5c6678}.partner{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.badge{display:inline-block;font-size:12px;border-radius:var(--tui-radius-s);padding:3px 8px;background:var(--tui-base-02);color:var(--tui-text-02);white-space:nowrap}.badge.success{color:var(--tui-positive);background:var(--tui-positive-fill)}.badge.cancel{color:var(--tui-text-02);background:var(--tui-base-02)}.badge.refund{color:var(--tui-accent);background:var(--tui-info-fill)}.badge.warn{color:#a76d13;background:var(--tui-warning-fill)}.badge.error{color:var(--tui-negative);background:var(--tui-negative-fill)}.badge.blue{color:var(--tui-accent);background:var(--tui-info-fill)}
+.progress{height:8px;background:var(--tui-base-02);border-radius:var(--tui-radius-s);overflow:hidden;min-width:100px}.progress span{display:block;height:100%;border-radius:var(--tui-radius-s);background:var(--tui-accent)}.progress.ok span{background:var(--tui-positive)}.progress.warn span{background:var(--tui-warning)}.progress.over span{background:var(--tui-negative)}
+.notice{font-size:13px;line-height:1.6;color:var(--tui-text-02);background:var(--tui-base-02);padding:14px;border-radius:var(--tui-radius-m)}.security{display:flex;gap:14px;background:var(--tui-info-fill);border-radius:var(--tui-radius-m);padding:18px;color:var(--tui-text-02);font-size:13px}.security .sico{width:30px;height:30px;flex-shrink:0;color:var(--tui-accent)}.security strong{display:block;color:var(--tui-text-01);margin-bottom:3px;font-size:14px}
+.alert{display:flex;gap:12px;padding:16px 20px;border-radius:var(--tui-radius-m);background:var(--tui-negative-fill);color:var(--tui-negative);margin-bottom:20px;font-size:13px}.banner{background:var(--tui-warning-fill);border:1px solid #f9e7a1;border-radius:var(--tui-radius-l);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px}.banner h3{margin:0 0 6px}.banner p{margin:0;color:#77715c;font-size:13px}
+.ent-link{display:inline-block;font-size:12px;color:var(--tui-accent);cursor:pointer;margin-top:3px}.ent-link:hover{text-decoration:underline}
+.fleet-tabs{display:flex;gap:28px;margin-bottom:22px;border-bottom:1px solid var(--tui-base-03)}.fleet-tab{padding:12px 0;color:var(--tui-text-02);font-size:14px;border-bottom:2px solid transparent}.fleet-tab.active{color:var(--tui-text-01);border-color:var(--tui-primary);font-weight:600}
+.table-wrap{overflow:auto;background:var(--tui-base-01);border:1px solid var(--line);border-radius:var(--tui-radius-l)}.list-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.list-table th{font-size:12px;color:var(--tui-text-02);font-weight:500;padding:12px 18px;background:var(--tui-base-02);border-bottom:1px solid var(--line)}.list-table td{padding:15px 18px;border-bottom:1px solid var(--tui-base-03)}.list-table tbody tr:last-child td{border-bottom:0}.list-table tr.clickable{cursor:pointer}.list-table tr.clickable:hover{background:var(--tui-base-02)}.list-table th, .list-table td{white-space:nowrap}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:22px}.kpi{padding:22px}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--tui-text-02);font-size:13px}.kpi-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--tui-radius-m);background:var(--tui-info-fill);color:var(--tui-accent);font-size:15px}.kpi-value{font-size:28px;font-weight:650;letter-spacing:-.7px;margin:12px 0 6px}.delta{font-size:12px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}
+.grid-two{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;margin:22px 0}
+/* donut */
+.distribution{display:flex;gap:26px;align-items:center;padding:6px 0 12px}.donut{flex:0 0 150px;height:150px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(#ed1b2f 0 32%,#1685cf 32% 57%,#ffdc48 57% 84%,#ffdd2d 84% 100%)}.donut:before{content:'';position:absolute;inset:22px;border-radius:50%;background:white}.donut-label{position:relative;text-align:center;font-size:11px;color:var(--muted)}.donut-label strong{display:block;font-size:20px;color:#1a1a1a}.partner-list{flex:1}.partner-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f4f5f7}.partner-line:last-child{border-bottom:0}.mini-value{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+/* period controls */
+.periods{display:flex;gap:4px;background:#f7f8fa;border-radius:20px;padding:3px}.periods button{border-radius:18px;font-size:12px;padding:8px 13px;color:#6b7078}.periods button.active{background:#458aef;color:#fff;font-weight:600}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+/* filters */
+.filters{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}.filters select,.filters .input{max-width:200px}.filter-partners{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 17px}.partner-chip{background:white;border:1px solid #e4e7eb;border-radius:9px;padding:6px 10px;font-size:13px}.partner-chip.selected{background:#fff9d7;border-color:#edce33}
+.summary{padding:14px 20px;background:#fcfcfd;border-top:1px solid var(--line);display:flex;gap:28px;flex-wrap:wrap;color:#878c94;font-size:13px}.summary strong{color:#30363c;font-weight:600}.pagination{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;color:#8b9098;font-size:12px;border-top:1px solid var(--line)}.pagination button{border-radius:6px;padding:6px 10px}.pagination button.active{background:#ffed88;color:#1a1a1a}.service-menu{position:relative}.service-menu summary{list-style:none}.service-menu summary::-webkit-details-marker{display:none}.service-menu[open] .service-dropdown{position:absolute;top:46px;left:0;min-width:210px;padding:8px;background:white;border:1px solid #e5e8ec;border-radius:12px;box-shadow:0 10px 30px #18233022;z-index:40}.service-dropdown button{display:block;width:100%;text-align:left;padding:9px;border-radius:7px}.service-dropdown button:hover{background:#f5f6f8}
+/* operations */
+.operation-row{width:100%;display:flex;align-items:center;gap:15px;padding:15px 20px;text-align:left;border-radius:12px;border-bottom:1px solid #f4f5f7}.operation-row:last-child{border-bottom:0}.operation-row:hover{background:#fafbfc}.operation-symbol .logo{width:44px;height:44px;border-radius:50%;font-size:24px}.operation-copy{flex:1;min-width:0}.operation-copy strong{font-size:14px;font-weight:600}.operation-copy .sub{overflow:hidden;text-overflow:ellipsis}.operation-amount{text-align:right}.operation-amount strong{font-weight:600;font-size:15px}.operation-day{font-size:14px;color:#686e76;margin:24px 4px 4px}.operation-anom{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:#c0392b;font-size:12px;font-weight:600}
+/* widgets (analytics) */
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:22px}.widget{min-width:0;padding:0}.widget.dragging{opacity:.4}.drag-handle{color:#969ca7;cursor:grab;font-size:20px;user-select:none}.widget-body{padding:4px 24px 24px}.bar-row{display:grid;grid-template-columns:150px 1fr 95px;gap:12px;align-items:center;margin:19px 0;font-size:13px}.bar-track{background:#f4f5f7;border-radius:5px;height:22px;overflow:hidden}.bar-fill{height:100%;border-radius:5px;background:#29b5e3}.metric-large{font-size:38px;font-weight:650;letter-spacing:-1px;margin:18px 0 8px}
+/* anomalies */
+.anomaly-row{padding:10px 0;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #f1f2f4}.anomaly-row:last-child{border-bottom:0}.anomaly-row strong{font-size:12.5px}.anomaly-row .sub{font-size:11px;margin-top:2px}.anomaly-row .operation-anom{margin-top:3px}.anomaly-list{max-height:200px;overflow:auto}.violation{padding:20px;background:#fff2ef;border:1px solid #ffd4cd;border-radius:15px;margin:22px 0}.anom-expect{margin-top:12px;border-top:1px solid #ffd4cd;padding-top:2px}.anom-expect-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:6px 0;color:#8a4b42}.anom-expect-row span:last-child{text-align:right}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:14px 0}.comparison span{font-size:12px;color:#898c90;display:block;margin-bottom:6px}.comparison b{font-size:20px}
+/* accounts */
+.accounts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.account-card{padding:26px}.account-balance{font-size:32px;font-weight:650;margin:16px 0 6px}.account-forecast{font-size:14px;margin-bottom:18px}.balance-overview{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;margin-bottom:24px;background:#f4f7fc;border-radius:16px}
+/* limit matrix */
+.limit-matrix td{vertical-align:top;padding:16px 14px}.limit-matrix th{padding:12px 14px}.limit-matrix .progress{margin-top:8px;min-width:90px}.limit-matrix .sub{font-size:11px}.limit-matrix td:first-child{max-width:180px;white-space:normal}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(21,32,49,.55);backdrop-filter:blur(3px);z-index:100;display:flex;justify-content:center;align-items:center;padding:24px}.modal{background:var(--tui-base-01);border-radius:var(--tui-radius-l);width:560px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 16px 80px #14203333;padding:28px;color:var(--tui-text-01)}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:14px}.modal-head h2{font-size:21px}.close{width:32px;height:32px;border-radius:50%;background:var(--tui-base-02);font-size:22px;font-weight:300;flex-shrink:0}.close:hover{background:var(--tui-base-03)}.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:25px}.form-row{margin:16px 0}.form-row label{display:block;margin-bottom:8px;font-size:13px;color:var(--tui-text-02)}.input,select{border:1px solid var(--tui-base-04);background:var(--tui-base-01);border-radius:var(--tui-radius-m);padding:0 12px;min-height:40px;color:var(--tui-text-01);font-size:14px}.input:hover,select:hover{border-color:var(--tui-base-05)}.input:focus,select:focus{border-color:var(--tui-accent);outline:none}.input{width:100%}select{width:100%}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail-line{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid var(--tui-base-03);font-size:14px}.detail-line span:first-child{color:var(--tui-text-02)}.detail-line span:last-child{text-align:right}.amount{font-size:38px;font-weight:650;margin:20px 0}.payment-box{padding:15px;border-radius:var(--tui-radius-m);background:var(--tui-base-02);margin:14px 0}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--tui-text-01);color:var(--tui-base-01);padding:14px 22px;border-radius:var(--tui-radius-m);box-shadow:0 5px 25px #0003;z-index:200;max-width:80%;font-size:14px}
+#nav{display:flex;gap:28px;max-width:1200px;margin:0 auto;padding:0 20px}.navbtn{flex-shrink:0;padding:13px 0;color:var(--tui-text-02);font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}.navbtn.active{color:var(--tui-text-01);border-color:var(--tui-primary);font-weight:600}
+.page-footer{font-size:12px;color:var(--tui-text-03);display:flex;justify-content:space-between;margin-top:36px;gap:12px}
+.tip-wrap{position:relative;display:inline-flex;vertical-align:middle}.info-button{width:17px;height:17px;border:1px solid var(--tui-base-05);color:var(--tui-text-02);border-radius:50%;padding:0;font:bold 11px Georgia;line-height:15px;flex-shrink:0}.tip-body{display:none;position:absolute;z-index:80;width:320px;right:0;top:24px;background:var(--tui-text-01);color:var(--tui-base-01);box-shadow:0 8px 26px #0002;padding:15px;border-radius:var(--tui-radius-m);font:12px/1.65 var(--tui-font-text);text-align:left}.tip-wrap:hover .tip-body,.tip-wrap:focus-within .tip-body{display:block}
+.date-fields{display:flex;gap:8px}
+.ov-periods{flex-wrap:wrap}.ov-periods button{margin:2px 1px}
+.balance-plate{display:flex;align-items:center;gap:18px;background:var(--tui-base-01);border:1px solid var(--line);border-radius:var(--tui-radius-l);box-shadow:0 2px 8px #252b3610;padding:18px 20px;position:relative}.balance-plate .bp-ico{width:46px;height:46px;border-radius:var(--tui-radius-m);background:var(--tui-info-fill);color:var(--tui-accent);display:grid;place-items:center;font-size:20px;flex-shrink:0}.balance-plate .bp-ico.warn{background:var(--tui-warning-fill);color:#b07816}.balance-plate .bp-main{flex:1;min-width:0}.balance-plate .bp-main strong{font-size:15px}.balance-plate .bp-main .sub{margin-top:4px}.balance-plate .bp-btn{flex-shrink:0;border-left:1px solid var(--tui-base-03);padding-left:18px}.balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}.fuel-layout{display:grid;grid-template-columns:290px 1fr;gap:22px;align-items:start}.fuel-aside{display:flex;flex-direction:column;gap:22px}.fuel-card{padding:24px}.fuel-card .muted{font-size:12px}.fuel-amount{font-size:34px;font-weight:650;letter-spacing:-1px;margin:14px 0 6px}.fuel-meta{display:flex;gap:6px;flex-wrap:wrap;color:var(--tui-text-02);font-size:13px}.fuel-link{margin-top:14px}.filters select,.filters .input{font-weight:400;height:42px}.filters .service-menu summary{height:42px;font-weight:400}.service-menu summary .partner{font-weight:400}.fuel-search{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:flex-end}.search-box{position:relative;width:300px;max-width:100%}.search-box .lupa{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--tui-text-02);pointer-events:none;font-size:14px}.search-box input{padding-left:34px;width:100%}.fuel-main{min-width:0}
+input[type="date"].input{min-height:40px;border:1px solid var(--tui-base-04);border-radius:var(--tui-radius-m);padding:9px 12px;font:14px var(--tui-font-text);color:var(--tui-text-01);background:var(--tui-base-01);appearance:none;-webkit-appearance:none}.input[type="date"]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;padding:4px;border-radius:var(--tui-radius-s)}.input[type="date"]::-webkit-datetime-edit{color:var(--tui-text-01)}.input[type="date"]:focus{border-color:var(--tui-accent);box-shadow:0 0 0 3px var(--tui-info-fill);outline:none}
+.chart{padding:0 24px 20px}.trend-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:15px;padding:0 24px 20px}.trend-controls>label{display:flex;flex-direction:column;font-size:11px;color:#8b9097;gap:5px}.trend-controls select{font-size:12px;border-radius:10px;padding:7px 10px;min-height:34px;max-width:190px}.trend-controls>.periods:last-child{margin-left:auto}.unit-control{border:1px solid var(--tui-base-04);background:var(--tui-base-01);border-radius:var(--tui-radius-m);padding:0;margin-bottom:1px;display:inline-flex}.unit-control button{border-radius:var(--tui-radius-m);padding:8px 13px}.unit-control button.active{color:var(--tui-text-01);background:var(--tui-base-01);box-shadow:inset 0 0 0 1px var(--tui-primary)}.multi-filter{position:relative;font-size:12px}.multi-filter summary{list-style:none;cursor:pointer;border:1px solid var(--tui-base-04);border-radius:var(--tui-radius-m);padding:8px 11px;background:var(--tui-base-01);font-size:12px;white-space:nowrap}.multi-filter summary::-webkit-details-marker{display:none}.multi-filter summary span{margin-left:8px}.multi-filter[open] summary{box-shadow:0 0 0 3px var(--tui-info-fill);border-color:var(--tui-accent)}.multi-options{position:absolute;z-index:40;top:34px;left:0;min-width:220px;background:var(--tui-base-01);box-shadow:0 8px 35px #17213225;border-radius:var(--tui-radius-m);padding:10px}.check{display:flex;gap:8px;align-items:center;margin:8px 0;white-space:nowrap;cursor:pointer}.check input{accent-color:var(--tui-primary);width:16px;height:16px}.chips{display:flex;gap:8px;margin-bottom:6px}.chip{padding:9px 14px;border-radius:var(--tui-radius-m);border:1px solid var(--tui-base-04);background:var(--tui-base-01);font-size:13px;color:var(--tui-text-01)}.chip.sel{background:var(--tui-warning-fill);border-color:var(--tui-warning);font-weight:600}.src-checks{display:flex;flex-wrap:wrap;gap:10px}.src-check{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--tui-base-04);border-radius:var(--tui-radius-m);font-size:13px;color:var(--tui-text-01);background:var(--tui-base-01);cursor:pointer}.src-check:hover{border-color:var(--tui-base-05)}.src-check input{accent-color:var(--tui-primary);width:16px;height:16px}.src-tools{display:flex;justify-content:flex-end;margin-bottom:8px}.trend-scroll{overflow:auto}.trend-svg{height:auto;min-width:900px;width:100%}.legend{display:flex;gap:18px;flex-wrap:wrap;color:#737982;font-size:12px;margin-top:8px}.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex-shrink:0}.trend-segment:hover,.trend-segment:focus{filter:brightness(.92);outline:none;stroke:#303941;stroke-width:1}.dist-segment{transition:opacity .15s;cursor:pointer;outline:none}.dist-segment:hover,.dist-segment:focus{opacity:.72;stroke:#303941;stroke-width:1}.chart-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.chart-summary>div{padding:15px;background:#f6f7f9;border-radius:15px;display:flex;justify-content:space-between;gap:10px;align-items:center}.chart-summary span{color:#878c92;font-size:12px}.chart-summary strong{font-size:17px}#chart-tooltip{display:none;position:fixed;z-index:110;background:white;padding:16px;width:320px;border-radius:14px;box-shadow:0 5px 30px #17213230;pointer-events:none;font-size:13px}.tooltip-line{display:flex;justify-content:space-between;gap:15px;padding:6px 0;font-size:12px}.tooltip-line i{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%}.tooltip-line.highlight{background:#f1f5fb;margin:0 -8px;padding:6px 8px;border-radius:5px}
+@media(max-width:900px){.grid-two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.accounts-grid,.widgets{grid-template-columns:1fr}.shell-links span{display:none}.distribution{flex-wrap:wrap}.balance-grid{grid-template-columns:1fr}.balance-plate{flex-wrap:wrap}.balance-plate .bp-btn{border-left:0;padding-left:0;width:100%}.balance-plate .bp-btn .btn{width:100%}.chart-summary{grid-template-columns:1fr}}
+</style></head><body>
+<header class="topbar">
+  <div class="shell-brand"><span class="shell-mark"><b>Т</b></span>БИЗНЕС</div>
+  <div class="shell-links"><span>Счета и платежи</span><span>Бухгалтерия</span><strong>Топливо</strong></div>
+  <div class="top-right"><span class="muted">ТрансЛогистика</span><span class="demo">Демо</span><div class="avatar">АМ</div></div>
+</header>
+<nav id="nav" style="background:#fff;border-bottom:1px solid var(--line);position:sticky;top:78px;z-index:40;overflow:auto"></nav>
+<main class="wrap">
+  <div id="app"></div>
+  <div class="page-footer"><span>T-Fleet · Единый центр топливных расходов</span><span>Демонстрационные данные · 20 ноября 2026</span></div>
+</main>
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+/* ============ Данные ============ */
+const services=[
+  {id:'l',name:'Лукойл',symbol:'Л',color:'#ed1b2f',price:62.4},
+  {id:'r',name:'Роснефть',symbol:'РН',color:'#efb827',price:60.8},
+  {id:'g',name:'Газпромнефть',symbol:'Г',color:'#1685cf',price:61.7},
+  {id:'t',name:'Т-Топливо',symbol:'Т',color:'#ffdd2d',price:59.9}
+];
+const svc=id=>services.find(s=>s.id===id)||services[0];
+const mlogo=s=>`<span class="logo ${s.id}">${s.symbol}</span>`;
+const brand=s=>`<span class="partner">${mlogo(s)}${s.name}</span>`;
+const money=n=>(Math.round(n)).toLocaleString('ru-RU')+' ₽';
+const num=n=>Math.round(n).toLocaleString('ru-RU');
+
+const SOURCE_IDS=['l','r','g','t'];
+const sources=SOURCE_IDS.map(id=>{const s=svc(id);return {id,key:s.id.toUpperCase()+'-A7F3-K9X1-DEMO',synced:'20 ноября, 18:42'};});
+
+const VEHICLES=[
+  {id:'v1',name:'А 174 МР 77',make:'Mercedes-Benz Actros',driver:'Александр Петров',sources:['l','r','g']},
+  {id:'v2',name:'В 258 КС 77',make:'ГАЗель NEXT',driver:'Михаил Соколов',sources:['l','g']},
+  {id:'v3',name:'Е 903 АВ 799',make:'MAN TGX',driver:'Дмитрий Волков',sources:['r','g','t']},
+  {id:'v4',name:'К 452 РТ 77',make:'КамАЗ 5490',driver:'Сергей Иванов',sources:['l','r','g']},
+  {id:'v5',name:'М 681 НО 750',make:'Ford Transit',driver:'Андрей Козлов',sources:['l','t']},
+  {id:'v6',name:'О 317 УС 77',make:'ГАЗель Бизнес',driver:'Илья Новиков',sources:['g','t']},
+  {id:'v7',name:'Р 806 ТК 197',make:'Scania R450',driver:'Павел Орлов',sources:['l','r']},
+  {id:'v8',name:'С 129 ВМ 799',make:'Lada Largus',driver:'Евгений Смирнов',sources:['r','t']}
+];
+const drivers=VEHICLES.map(v=>({id:'d'+v.id,name:v.driver,phone:'+7 9'+('0'+v.id.slice(1))+'-000-00-00',vehicle:v.name,sources:v.sources}));
+const cardStatuses=['Активна','Активна','Неактивна','Заблокирована'];
+const cards=[];
+services.forEach((s,si)=>{
+  const vehs=VEHICLES.filter(v=>v.sources.includes(s.id));
+  const n=Math.max(1,Math.ceil(vehs.length/2));
+  for(let k=0;k<n;k++){
+    cards.push({id:'c'+s.id+k,num:'7'+String(2100000+si*137000+k*173).padStart(7,'0')+' '+String(1000+k*137).slice(-4),service:s.id,vehicles:vehs.slice(k*2,k*2+2).map(v=>v.id),status:cardStatuses[(si+k)%cardStatuses.length]});
+  }
+});
+
+/* транзакции — последние 80 дней до 20.11.2026 */
+const TX=[];
+let tid=204821;
+const bigTruck={v1:1,v3:1,v4:1,v7:1}, gas={v2:1,v5:1,v6:1,v8:1};
+for(let i=0;i<240;i++){
+  const vi='v'+(1+i%8);
+  const pid=['l','l','g','r','t','g','r','t'][i%8];
+  const dayBack=Math.floor(i/3);
+  const date=new Date(Date.UTC(2026,10,20-dayBack,7+(i*5)%16,(i*17)%60));
+  let liters;
+  if(gas[vi]) liters=+(30+(i*11)%28+(i%10)/10).toFixed(1);
+  else if(bigTruck[vi]) liters=+(90+(i*19)%120+(i%10)/10).toFixed(1);
+  else liters=+(45+(i*13)%50+(i%10)/10).toFixed(1);
+  const price=+(svc(pid).price+(i%7-3)*.2).toFixed(2);
+  const status=i%31===12?'cancel':i%37===21?'refund':'success';
+  const payment=i%5===0?'mixed':i%13===0?'bonus':'account';
+  const fuel=gas[vi]?'АИ-95':'ДТ';
+  let net=pid==='t'?'Нефтьмагистраль':svc(pid).name;
+  if(pid==='l'&&i%7===3)net='Тебойл';
+  if(pid==='g'&&i%9===5)net='Газпром';
+  if(pid==='r'&&i%11===7)net='Башнефть';
+  if(pid==='t'&&i%13===6)net='Татнефть';
+  TX.push({id:tid--,vi,pid,net,date,liters,price,total:Math.round(liters*price),status,payment,fuel,
+    station:'АЗС № '+(127+i%14),
+    city:['Москва, ул. Рябиновая, 45','Московская обл., М-4, 38 км','Москва, Ленинградское ш., 286','Московская обл., М-7, 24 км'][i%4]});
+}
+/* аномалии — топ-5 разнообразных, без противоречий (TX[0] — самая свежая, 20.11) */
+const ANOMS=[
+  {idx:1,reason:'Заправка вне маршрута'},
+  {idx:4,reason:'Заправка не тем топливом'},
+  {idx:25,reason:'Объём превышает типичный для этого авто'},
+  {idx:70,reason:'Частые заправки авто за короткое время'},
+  {idx:120,reason:'Заправка в ночное время'}
+];
+ANOMS.forEach(a=>{const t=TX[a.idx];if(t)t.anom=a.reason;});
+/* корректировки: убираем противоречия и делаем аномалии достоверными */
+if(TX[4])TX[4].fuel='ДТ';                                  // v5 (Ford Transit, бензин) — залит ДТ: «не тем топливом»
+if(TX[25]){TX[25].liters=96.5;TX[25].total=Math.round(TX[25].liters*TX[25].price);} // v2 (газ, типичный макс 60 л) — фактически 96.5 л: превышение
+if(TX[120])TX[120].date=new Date(Date.UTC(2026,10,20-Math.floor(120/3),23,35)); // ночная заправка в 23:35
+
+/* лимиты: соотношение лимит/расход по каждой сущности */
+const ratio={drivers:{'Александр Петров':1.4,'Михаил Соколов':1.6,'Дмитрий Волков':1.5,'Сергей Иванов':1.1,'Андрей Козлов':1.45,'Илья Новиков':1.7,'Павел Орлов':1.12,'Евгений Смирнов':1.8},
+vehicles:{'А 174 МР 77':1.25,'В 258 КС 77':1.6,'Е 903 АВ 799':1.3,'К 452 РТ 77':1.1,'М 681 НО 750':1.5,'О 317 УС 77':1.7,'Р 806 ТК 197':1.12,'С 129 ВМ 799':1.9}};
+const TXof=veh=>TX.filter(t=>t.vi===veh.id&&t.anom==null);
+const LIMIT_PERIODS={day:{label:'День',days:1},week:{label:'Неделя',days:7},month:{label:'Месяц',days:30}};
+const spentByPeriod=(ent,kind,period)=>{
+  const veh=kind==='vehicle'?ent:VEHICLES.find(v=>v.driver===ent.name);
+  const list=veh?TXof(veh):[];
+  const p=LIMIT_PERIODS[period]||LIMIT_PERIODS.month;
+  const from=new Date(+TODAY-(p.days-1)*86400000); from.setHours(0,0,0,0);
+  const by={}; list.forEach(t=>{if(t.date>=from)by[t.pid]=(by[t.pid]||0)+t.total;});
+  return by;
+};
+const spentBy=(ent,kind)=>{ // ent = vehicle or driver obj
+  const veh=kind==='vehicle'?ent:VEHICLES.find(v=>v.driver===ent.name);
+  const list=veh?TXof(veh):[];
+  const by={}; list.forEach(t=>{by[t.pid]=(by[t.pid]||0)+t.total;});
+  return by;
+};
+const limitFor=(ent,kind,period)=>{
+  period=period||'month';
+  const sp=period==='month'?spentBy(ent,kind):spentByPeriod(ent,kind,period);
+  const total=Object.values(sp).reduce((a,b)=>a+b,0);
+  const r=(ratio[kind==='driver'?'drivers':'vehicles']||{})[ent.name]||1.4;
+  const lTotal=Math.round(total*r/500)*500;
+  const ov=state.limitsOverride||{};
+  const kk=kind==='vehicle'?'vehicle':'driver';
+  const out={};
+  ent.sources.forEach(s=>{const ps=sp[s]||0;let l=total?Math.round(lTotal*ps/total/500)*500:Math.round(lTotal/ent.sources.length/500)*500;const key=kk+':'+ent.name+':'+s+':'+period;if(ov[key]!=null)l=ov[key];out[s]=l;});
+  return {spent:sp,limit:out};
+};
+
+/* ============ состояние ============ */
+const nav=[['overview','Обзор','📊'],['fleet','Автопарк','🚚'],['limits','Лимиты','⛽'],['fuel','Заправки','🛢'],['analytics','Аналитика','📈'],['reports','Отчёты','📄'],['accounts','Счета','💳'],['sources','Источники','⇄']];
+let state={page:'overview',modal:null,toast:null,period:'sep',
+  ovPeriod:'curmonth',ovFrom:'',ovTo:'',
+  fuelF:{src:'all',net:'all',veh:'all',status:'all',pay:'all',q:'',page:1,fuel:'all',anom:'all'},
+  fuelPeriod:'curmonth',fuelFrom:'',fuelTo:'',
+  limitsPeriod:'curmonth',limitsFrom:'',limitsTo:'',anPeriod:'curmonth',anFrom:'',anTo:'',
+  fleetFrom:'2026-11-01',fleetTo:'2026-11-20',
+  fleetTab:'vehicles',limitsTab:'drivers',
+  fleetSearch:{col:null,q:''},limitsSearch:{col:null,q:''},
+  fleetByService:false,fleetMode:'vehicle',fleetForm:null,fleetErr:'',
+  dash:{order:['cost','costDrivers','price','trend','anomaly'],hidden:[]},
+  an:{unit:'money',expanded:false,drivUnit:'money',drivExpanded:false,priceFuel:'all',priceRegion:'all',priceNetwork:'all',priceExpanded:false},
+  trend:{unit:'money',sources:[],color:'source',gran:'days'},
+  distUnit:'money',distBy:'service',
+  top:{view:'vehicle',unit:'money'},
+  limitEnt:null,limitsOverride:{},limitPeriod:'month'};
+let anomScroll=0;
+const d=id=>document.getElementById(id);
+const go=page=>{state.page=page;render();};
+let _lastFocus=null;
+function closeModal(){if(_lastFocus&&_lastFocus.focus)_lastFocus.focus();state.modal=null;render();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.modal)closeModal();});
+function toast(msg){state.toastMsg=msg;clearTimeout(state._t);state._t=setTimeout(()=>{state.toastMsg='';renderToast();},2600);renderToast();}
+
+/* ============ рендер ============ */
+function renderNav(){
+  d('nav').innerHTML=nav.map(([key,label])=>`<button class="navbtn ${state.page===key?'active':''}" onclick="go('${key}')">${label}</button>`).join('');
+}
+function render(){
+  renderNav();
+  d('app').innerHTML={
+    overview:pageOverview,fuel:pageFuel,fleet:pageFleet,limits:pageLimits,
+    analytics:pageAnalytics,sources:pageSources,reports:pageReports,accounts:pageAccounts
+  }[state.page]();
+  renderModal(); renderToast();
+  if(state.page==='overview'&&document.querySelector){const al=document.querySelector('.anomaly-list');if(al)al.scrollTop=anomScroll;}
+}
+function renderToast(){const t=d('toast');t.style.opacity=state.toastMsg?1:0;t.textContent=state.toastMsg||'';}
+
+/* ============ Обзор (Д1) ============ */
+function stats(list){
+  const sum=list.reduce((a,t)=>a+t.total,0),lit=list.reduce((a,t)=>a+t.liters,0);
+  return {sum,lit,price:lit?sum/lit:0,count:list.length};
+}
+const SAVING_TEXT='Экономия = сумма (средняя розничная цена в регионе на дату заправки для того же топлива × объём) − фактические расходы. Учитываются все успешные операции, в том числе дороже ориентира. Бонусы отдельно не прибавляются. В прототипе справочные цены демонстрационные, не рыночная котировка.';
+const tip=t=>`<span class="tip-wrap"><button class="info-button">i</button><span class="tip-body">${t}</span></span>`;
+const TODAY=new Date(Date.UTC(2026,10,20));
+const PERIODS=[
+  {id:'yesterday',label:'Вчера'},{id:'today',label:'Сегодня'},
+  {id:'lastweek',label:'Последняя неделя'},{id:'lastmonth',label:'Последний месяц'},
+  {id:'lastquarter',label:'Последний квартал'},{id:'curmonth',label:'Текущий месяц'},
+  {id:'curquarter',label:'Текущий квартал'},{id:'custom',label:'Своя настройка'}
+];
+function rangeFor(p,fromVal,toVal){
+  const day=86400000, EOD=new Date(+TODAY+day-1);
+  const y=TODAY.getUTCFullYear(), m=TODAY.getUTCMonth(), dd=TODAY.getUTCDate();
+  let from,to=EOD;
+  if(p==='yesterday'){from=new Date(Date.UTC(y,m,dd-1));to=new Date(Date.UTC(y,m,dd)-1);}
+  else if(p==='today'){from=new Date(Date.UTC(y,m,dd));to=EOD;}
+  else if(p==='lastweek'){from=new Date(Date.UTC(y,m,dd-6));}
+  else if(p==='lastmonth'){from=new Date(Date.UTC(y,m,dd-29));}
+  else if(p==='lastquarter'){from=new Date(Date.UTC(y,m,dd-89));}
+  else if(p==='curmonth'){from=new Date(Date.UTC(y,m,1));}
+  else if(p==='curquarter'){from=new Date(Date.UTC(y,Math.floor(m/3)*3,1));}
+  else{from=fromVal?new Date(fromVal+'T00:00:00Z'):new Date(Date.UTC(y,m,1));to=toVal?new Date(toVal+'T23:59:59Z'):EOD;}
+  return {from,to};
+}
+function periodRange(){
+  const p=state.ovPeriod, day=86400000, EOD=new Date(+TODAY+day-1);
+  const y=TODAY.getUTCFullYear(), m=TODAY.getUTCMonth(), dd=TODAY.getUTCDate();
+  let from,to=EOD;
+  if(p==='yesterday'){from=new Date(Date.UTC(y,m,dd-1));to=new Date(Date.UTC(y,m,dd)-1);}
+  else if(p==='today'){from=new Date(Date.UTC(y,m,dd));to=EOD;}
+  else if(p==='lastweek'){from=new Date(Date.UTC(y,m,dd-6));}
+  else if(p==='lastmonth'){from=new Date(Date.UTC(y,m,dd-29));}
+  else if(p==='lastquarter'){from=new Date(Date.UTC(y,m,dd-89));}
+  else if(p==='curmonth'){from=new Date(Date.UTC(y,m,1));}
+  else if(p==='curquarter'){from=new Date(Date.UTC(y,Math.floor(m/3)*3,1));}
+  else{from=state.ovFrom?new Date(state.ovFrom+'T00:00:00Z'):new Date(Date.UTC(y,m,1));to=state.ovTo?new Date(state.ovTo+'T23:59:59Z'):EOD;}
+  return {from,to};
+}
+function ovList(){const {from,to}=periodRange();return TX.filter(t=>t.status!=='cancel'&&t.date>=from&&t.date<=to);}
+function setOvPeriod(v){state.ovPeriod=v;render();}
+function setOvDate(k,v){state[k]=v;render();}
+function periodLabel(){const p=PERIODS.find(x=>x.id===state.ovPeriod);if(state.ovPeriod==='custom'){const f=state.ovFrom?state.ovFrom.split('-').reverse().join('.'):'',t=state.ovTo?state.ovTo.split('-').reverse().join('.'):'';return f&&t?f+' – '+t:'Своя настройка';}return p?p.label.toLowerCase():'';}
+function fuelRange(){return rangeFor(state.fuelPeriod,state.fuelFrom,state.fuelTo);}
+function setFuelPeriod(v){state.fuelPeriod=v;render();}
+function setFuelDate(k,v){state[k]=v;render();}
+function fuelPeriodLabel(){const p=PERIODS.find(x=>x.id===state.fuelPeriod);if(state.fuelPeriod==='custom'){const f=state.fuelFrom?state.fuelFrom.split('-').reverse().join('.'):'',t=state.fuelTo?state.fuelTo.split('-').reverse().join('.'):'';return f&&t?f+' – '+t:'Своя настройка';}return p?p.label.toLowerCase():'';}
+function fuelPeriodControls(){return `<div class="flex" style="flex-wrap:wrap;gap:14px;align-items:flex-start"><div class="periods ov-periods" aria-label="Период">${PERIODS.map(p=>`<button class="${state.fuelPeriod===p.id?'active':''}" onclick="setFuelPeriod('${p.id}')">${p.label}</button>`).join('')}</div>${state.fuelPeriod==='custom'?`<div class="date-fields"><input class="input" type="date" value="${state.fuelFrom||''}" max="${state.fuelTo||''}" onchange="setFuelDate('fuelFrom',this.value)"><input class="input" type="date" value="${state.fuelTo||''}" min="${state.fuelFrom||''}" onchange="setFuelDate('fuelTo',this.value)"></div>`:''}</div>`;}
+function limitsRange(){return rangeFor(state.limitsPeriod,state.limitsFrom,state.limitsTo);}
+function spentInRange(ent,kind,{from,to}){const veh=kind==='vehicle'?ent:VEHICLES.find(v=>v.driver===ent.name);const list=veh?TXof(veh):[];const by={};list.forEach(t=>{if(t.date>=from&&t.date<=to)by[t.pid]=(by[t.pid]||0)+t.total;});return by;}
+function anRange(){return rangeFor(state.anPeriod,state.anFrom,state.anTo);}
+function periodLbl(prefix){const key=prefix+'Period',from=prefix+'From',to=prefix+'To';const p=PERIODS.find(x=>x.id===state[key]);if(state[key]==='custom'){const f=state[from]?state[from].split('-').reverse().join('.'):'',t=state[to]?state[to].split('-').reverse().join('.'):'';return f&&t?f+' – '+t:'Своя настройка';}return p?p.label.toLowerCase():'';}
+function setPeriodVal(prefix,v){state[prefix+'Period']=v;render();}
+function setPeriodDate(prefix,k,v){state[k]=v;render();}
+function periodCtl(prefix){const onP=`setPeriodVal('${prefix}','`;return `<div class="flex" style="flex-wrap:wrap;gap:14px;align-items:flex-start"><div class="periods ov-periods" aria-label="Период">${PERIODS.map(p=>`<button class="${state[prefix+'Period']===p.id?'active':''}" onclick="${onP}${p.id}')">${p.label}</button>`).join('')}</div>${state[prefix+'Period']==='custom'?`<div class="date-fields"><input class="input" type="date" value="${state[prefix+'From']||''}" max="${state[prefix+'To']||''}" onchange="setPeriodDate('${prefix}','${prefix}From',this.value)"><input class="input" type="date" value="${state[prefix+'To']||''}" min="${state[prefix+'From']||''}" onchange="setPeriodDate('${prefix}','${prefix}To',this.value)"></div>`:''}</div>`;}
+function pageOverview(){
+  const list=ovList();
+  const s=stats(list);
+  const {from,to}=periodRange();
+  const length=+to-from, prev=stats(TX.filter(t=>t.status!=='cancel'&&t.date>=new Date(+from-length)&&t.date<from));
+  const del=(a,b)=>b?((a-b)/b*100):null;
+  const cd0=del(s.sum,prev.sum), pd0=del(s.price,prev.price);
+  const cd=cd0==null?0:cd0, pd=pd0==null?0:pd0;
+  const savings=Math.round(s.sum*0.042);
+  const viol=nearLimit();
+  const urg=ACCOUNTS.filter(a=>a.low).length, sumBal=ACCOUNTS.reduce((x,a)=>x+a.balance,0);
+  const kpis=[
+    {t:'Расходы за период',v:money(s.sum),d:`${cd>=0?'+':''}${cd.toFixed(1)}% к прошлому периоду`,pos:cd<0,ico:'₽'},
+    {t:'Средняя цена, ₽/л',v:s.price.toFixed(2),d:`${pd>=0?'+':''}${pd.toFixed(1)}% к прошлому периоду`,pos:pd<0,ico:'#'},
+    {t:'Заправок',v:num(s.count),d:'по всем сервисам',pos:true,ico:'⛽'},
+    {t:'Экономия',v:money(savings),d:'модельная скидка к рознице',pos:true,ico:'%',tip:SAVING_TEXT}
+  ];
+  return `
+  <div class="toolbar">
+    <div class="flex" style="flex-wrap:wrap;gap:14px;align-items:flex-start">
+      <div class="periods ov-periods" aria-label="Период">
+        ${PERIODS.map(p=>`<button class="${state.ovPeriod===p.id?'active':''}" onclick="setOvPeriod('${p.id}')">${p.label}</button>`).join('')}
+      </div>
+      ${state.ovPeriod==='custom'?`<div class="date-fields"><input class="input" type="date" value="${state.ovFrom||''}" max="${state.ovTo||''}" onchange="setOvDate('ovFrom',this.value)"><input class="input" type="date" value="${state.ovTo||''}" min="${state.ovFrom||''}" onchange="setOvDate('ovTo',this.value)"></div>`:''}
+    </div>
+    <span class="muted" style="font-size:12px">Обновлено сегодня в 18:42</span>
+  </div>
+  <div class="balance-grid">
+    <div class="balance-plate">
+      <span class="bp-ico">💳</span>
+      <div class="bp-main">
+        <strong>Остатки на лицевых счетах: ${money(sumBal)}</strong>
+        <span class="sub">${urg} ${plural(urg,'источник требует пополнения','источника требуют пополнения','источников требуют пополнения')} · расходы и лимиты учитываются отдельно</span>
+      </div>
+      <div class="bp-btn"><button class="btn primary" onclick="go('accounts')">Перейти к счетам</button></div>
+    </div>
+    <div class="balance-plate">
+      <span class="bp-ico warn">⛽</span>
+      <div class="bp-main">
+        <strong>${viol.length?`${viol.length} ${plural(viol.length,'водитель приближается к исчерпанию лимита','водителя приближаются к исчерпанию лимита','водителей приближаются к исчерпанию лимита')}`:'Все водители в пределах лимита'}</strong>
+        <span class="sub">Лимиты защищают от перерасхода — заправка сверх лимита недоступна</span>
+      </div>
+      <div class="bp-btn"><button class="btn primary" onclick="go('limits')">Перейти к лимитам</button></div>
+    </div>
+  </div>
+  <div class="kpis">${kpis.map(k=>`<div class="card kpi"><div class="kpi-top"><span style="display:inline-flex;align-items:center;gap:6px">${k.t}${k.tip?tip(k.tip):''}</span><span class="kpi-icon">${k.ico}</span></div><div class="kpi-value">${k.v}</div><div class="delta ${k.pos?'positive':'negative'}">${k.d}</div></div>`).join('')}</div>
+  ${trendChartCard()}
+  <div class="grid-two">
+    ${distChartCard()}
+    ${topChartCard()}
+  </div>
+  <div class="card" style="margin-top:22px">
+    <div class="card-head"><h2>Требуют внимания · аномалии</h2><button class="btn link" onclick="go('analytics')">Смотреть аналитику</button></div>
+    <div class="anomaly-list" onscroll="anomScroll=this.scrollTop">${anomRows(5)}</div>
+  </div>
+  ${recentCard()}`;
+}
+function plural(n,one,few,many){const m=n%100;if(m>=11&&m<=14)return many;const d=n%10;return d===1?one:(d>=2&&d<=4?few:many);}
+function topVehicles(){
+  const arr=VEHICLES.map(v=>{const s=stats(TXof(v));return {name:v.name,make:v.make,sum:s.sum,pct:0};}).sort((a,b)=>b.sum-a.sum);
+  const max=arr[0]?arr[0].sum:1; arr.forEach(v=>v.pct=Math.round(v.sum/max*100));
+  return arr.slice(0,5);
+}
+const palette=['#336fee','#f29900','#219761','#8e44ad','#e84040','#00acc1','#5c6bc0','#ef6c00','#26a69a','#e91e63','#7f8c8d','#9ccc65'];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const regionOf=t=>t.city.split(',')[0].trim();
+const regions=()=>[...new Set(TX.map(t=>regionOf(t)))].sort();
+const networks=()=>[...new Set(TX.map(t=>t.net))].sort();
+function setTrend(k,v){state.trend[k]=v;render();}
+function trendCategories(){
+  const C=state.trend.color;
+  if(C==='fuel') return [...new Set(TX.map(t=>t.fuel))].map((x,i)=>({id:x,name:x,color:['#336fee','#219761','#f29900'][i%3]}));
+  if(C==='region') return regions().map((x,i)=>({id:x,name:x,color:palette[i%palette.length]}));
+  if(C==='network') return [...new Set(TX.map(t=>t.net))].sort().map((x,i)=>({id:x,name:x,color:palette[i%palette.length]}));
+  if(C==='driver') return drivers.map((x,i)=>({id:x.name,name:x.name,color:palette[i%palette.length]}));
+  if(C==='vehicle') return VEHICLES.map((x,i)=>({id:x.name,name:x.name,color:palette[i%palette.length]}));
+  return services.map((x,i)=>({id:x.id,name:x.name,color:palette[i%palette.length]}));
+}
+function trendKey(t){
+  const C=state.trend.color, v=VEHICLES.find(x=>x.id===t.vi);
+  if(C==='fuel') return t.fuel;
+  if(C==='region') return regionOf(t);
+  if(C==='network') return t.net;
+  if(C==='driver') return v?v.driver:'—';
+  if(C==='vehicle') return v?v.name:'—';
+  return t.pid;
+}
+function trendRows(){
+  const {from,to}=periodRange();
+  const srcs=state.trend.sources||[];
+  return TX.filter(t=>t.status==='success'&&t.date>=from&&t.date<=to&&(srcs.length===0||srcs.includes(t.pid)));
+}
+function setTrendSrc(id,checked){
+  let s=state.trend.sources||[];
+  if(checked){if(!s.includes(id))s=[...s,id];}
+  else{s=s.filter(x=>x!==id);}
+  state.trend.sources=s; render();
+}
+function setTrendAllSrc(checked){state.trend.sources=checked?[]:services.map(s=>s.id);render();}
+function srcLabel(){
+  const srcs=state.trend.sources||[];
+  if(srcs.length===0||srcs.length===services.length)return 'Все источники';
+  return srcs.length+' из '+services.length;
+}
+function mondayOf(dt){
+  const day=(dt.getUTCDay()+6)%7;
+  return new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()-day));
+}
+function groupKey(t){
+  const date=t.date.toISOString().slice(0,10);
+  if(state.trend.gran==='months')return date.slice(0,7);
+  if(state.trend.gran==='weeks')return mondayOf(t.date).toISOString().slice(0,10);
+  return date;
+}
+function fmtAxis(v,unit){return unit==='₽'?num(Math.round(v/1000))+' тыс.':v.toLocaleString('ru-RU');}
+function fmtNum(v,unit){return unit==='₽'?Math.round(v).toLocaleString('ru-RU'):v.toLocaleString('ru-RU',{maximumFractionDigits:1});}
+function fmtTotal(v,unit){return unit==='₽'?num(Math.round(v/1000))+'к':v.toLocaleString('ru-RU');}
+function xLabel(date){return state.trend.gran==='months'?date.slice(0,7):date.slice(8)+'.'+date.slice(5,7);}
+function trendChartCard(){
+  const cats=trendCategories();
+  const rows=trendRows();
+  const groups={};
+  rows.slice().reverse().forEach(t=>{
+    const key=groupKey(t);
+    groups[key]=groups[key]||{};
+    const c=trendKey(t);
+    groups[key][c]=(groups[key][c]||0)+(state.trend.unit==='money'?t.total:t.liters);
+  });
+  const es=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
+  const max=Math.max(1,...es.map(([,v])=>Object.values(v).reduce((a,b)=>a+b,0)));
+  const s=stats(rows);
+  const unit=state.trend.unit==='money'?'₽':'л';
+  const W=1120,H=275,baseY=218,hMax=170,chartW=W-76,step=chartW/Math.max(1,es.length),bw=Math.min(46,step*.7);
+  const unitName=state.trend.unit==='money'?'Расходы, ₽':'Объём, л';
+  let grid='',bars='',labels='';
+  [0,1,2,3].forEach(i=>{
+    const gy=48+i*50;
+    grid+=`<line x1="70" y1="${gy}" x2="1104" y2="${gy}" stroke="#edf0f3"/><text x="4" y="${gy+4}" fill="#979ca4" font-size="12">${fmtAxis(max*(3-i)/3,unit)}</text>`;
+  });
+  es.forEach(([date,vals],i)=>{
+    let y=baseY; const total=Object.values(vals).reduce((a,b)=>a+b,0);
+    const x=70+i*step;
+    cats.forEach(c=>{
+      const val=vals[c.id]||0; if(!val)return;
+      const h=val/max*hMax; y-=h;
+      const msg=date+' · '+c.name+': '+fmtNum(val,unit)+' '+unit;
+      bars+=`<rect class="trend-segment" tabindex="0" aria-label="${esc(msg)}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${c.color}" data-date="${date}" data-cat="${esc(c.name)}" onmouseenter="showTrendTip(event,this)" onmouseleave="hideTrendTip()" onfocus="showTrendTip(event,this)" onblur="hideTrendTip()"><title>${esc(msg)}</title></rect>`;
+    });
+    labels+=`<text class="bar-total" x="${x+bw/2}" y="${Math.max(y-8,18)}" text-anchor="middle" font-size="11" fill="#42474e">${fmtTotal(total,unit)}</text>`;
+    if(i%Math.max(1,Math.ceil(es.length/10))===0||i===es.length-1){
+      labels+=`<text x="${x+bw/2}" y="252" text-anchor="middle" font-size="11" fill="#8b9199">${xLabel(date)}</text>`;
+    }
+  });
+  const svg=`<svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика расходов: ${unitName}, ${state.trend.color}">${grid}<text x="4" y="22" fill="#8b9199" font-size="11">${unitName}</text>${bars}${labels}</svg>`;
+  const controls=`<div class="trend-controls">
+    <div class="periods unit-control">${[['money','В рублях'],['liters','В литрах']].map(([id,label])=>`<button class="${state.trend.unit===id?'active':''}" onclick="setTrend('unit','${id}')">${label}</button>`).join('')}</div>
+    <label>Источник<details class="multi-filter"><summary>${srcLabel()} <span>⌄</span></summary><div class="multi-options"><label class="check"><input type="checkbox" ${(state.trend.sources||[]).length===0?'checked':''} onchange="setTrendAllSrc(this.checked)">Все источники</label><div style="border-top:1px solid #f0f1f3;margin:6px 0 2px"></div>${services.map(p=>`<label class="check"><input type="checkbox" ${(state.trend.sources||[]).includes(p.id)?'checked':''} onchange="setTrendSrc('${p.id}',this.checked)">${mlogo(p)}${p.name}</label>`).join('')}</div></details></label>
+    <label>Раскраска<select onchange="setTrend('color',this.value)">${[['source','По источникам'],['network','По сетям'],['fuel','По типам топлива'],['region','По регионам'],['driver','По водителям'],['vehicle','По авто']].map(([id,name])=>`<option value="${id}" ${state.trend.color===id?'selected':''}>${name}</option>`).join('')}</select></label>
+    <div class="periods">${[['days','По дням'],['weeks','По неделям'],['months','По месяцам']].map(([id,label])=>`<button class="${state.trend.gran===id?'active':''}" onclick="setTrend('gran','${id}')">${label}</button>`).join('')}</div>
+  </div>`;
+  const chart=es.length?`<div class="trend-scroll">${svg}</div>`:`<div class="empty" style="padding:40px 20px">Нет успешных заправок за этот период и источник.</div>`;
+  const legend=`<div class="legend">${cats.map(c=>`<span><i style="background:${c.color}"></i>${c.name}</span>`).join('')}</div>`;
+  const summary=`<div class="chart-summary"><div><span>Расходы за период</span><strong>${money(s.sum)}</strong></div><div><span>Объём за период</span><strong>${num(s.lit)} л</strong></div></div>`;
+  return `<div class="card trend-card">
+    <div class="card-head"><h2>Динамика расходов</h2></div>
+    ${controls}
+    <div class="chart">${chart}${legend}<p class="sub" style="margin:10px 0 0">Над столбцами — общая сумма${state.trend.unit==='money'?' в тысячах рублей':' в литрах'}. Наведите на сегмент для расшифровки.</p>${summary}</div>
+  </div>`;
+}
+function showTrendTip(e,el){
+  let tp=document.getElementById('chart-tooltip');
+  if(!tp){tp=document.createElement('div');tp.id='chart-tooltip';tp.setAttribute('role','tooltip');document.body.appendChild(tp);}
+  const date=el.getAttribute('data-date'), cat=el.getAttribute('data-cat'), unit=state.trend.unit==='money'?'₽':'л';
+  const disp=state.trend.gran==='weeks'?'Неделя с '+date.slice(8)+'.'+date.slice(5,7):date;
+  const gd={};
+  trendRows().forEach(t=>{if(groupKey(t)===date){const k=trendKey(t);gd[k]=(gd[k]||0)+(state.trend.unit==='money'?t.total:t.liters);}});
+  tp.innerHTML=`<strong style="display:block;margin-bottom:6px">${disp}</strong>${trendCategories().filter(c=>gd[c.id]).map(c=>`<div class="tooltip-line ${c.name===cat?'highlight':''}"><span><i style="background:${c.color}"></i>${esc(c.name)}</span><b>${fmtNum(gd[c.id],unit)} ${unit}</b></div>`).join('')}<div class="tooltip-line"><strong>Всего</strong><strong>${fmtNum(Object.values(gd).reduce((a,b)=>a+b,0),unit)} ${unit}</strong></div>`;
+  const rect=el.getBoundingClientRect();
+  tp.style.display='block';
+  tp.style.left=Math.max(8,Math.min(window.innerWidth-335,rect.x+rect.width+10))+'px';
+  tp.style.top=Math.max(8,Math.min(window.innerHeight-tp.offsetHeight-8,rect.y-20))+'px';
+}
+function hideTrendTip(){const el=document.getElementById('chart-tooltip');if(el)el.style.display='none';}
+function setDistUnit(u){state.distUnit=u;render();}
+function setDistBy(v){state.distBy=v;render();}
+function distRows(){const {from,to}=periodRange();return TX.filter(t=>t.status==='success'&&t.date>=from&&t.date<=to);}
+function arcPath(cx,cy,r0,r1,a0,a1){
+  const x0=cx+r1*Math.cos(a0),y0=cy+r1*Math.sin(a0);
+  const x1=cx+r1*Math.cos(a1),y1=cy+r1*Math.sin(a1);
+  const x2=cx+r0*Math.cos(a1),y2=cy+r0*Math.sin(a1);
+  const x3=cx+r0*Math.cos(a0),y3=cy+r0*Math.sin(a0);
+  const large=(a1-a0)>Math.PI?1:0;
+  return `M${x0} ${y0} A${r1} ${r1} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 ${large} 0 ${x3} ${y3} Z`;
+}
+function distChartCard(){
+  const byNet=state.distBy==='network';
+  const unit=state.distUnit==='money'?'₽':'л';
+  const dist={};
+  distRows().forEach(t=>{const k=byNet?t.net:t.pid;dist[k]=(dist[k]||0)+(state.distUnit==='money'?t.total:t.liters);});
+  const total=Object.values(dist).reduce((a,b)=>a+b,0);
+  const n=Object.keys(dist).length;
+  const ordered=Object.entries(dist).sort((a,b)=>b[1]-a[1]);
+  const cx=100,cy=100,r0=52,r1=88; let a=-Math.PI/2, segs='';
+  ordered.forEach(([k,val],idx)=>{
+    const name=byNet?k:svc(k).name, color=byNet?palette[idx%palette.length]:svc(k).color;
+    const span=total?val/total*2*Math.PI:0, a0=a, a1=a+span;
+    segs+=`<path class="dist-segment" tabindex="0" data-name="${esc(name)}" data-val="${val}" data-total="${total}" d="${arcPath(cx,cy,r0,r1,a0,a1)}" fill="${color}" onmouseenter="showDistTip(event,this)" onmouseleave="hideDistTip()" onfocus="showDistTip(event,this)" onblur="hideDistTip()"><title>${esc(name)}: ${fmtNum(val,unit)} ${unit} (${total?Math.round(val/total*100):0}%)</title></path>`;
+    a=a1;
+  });
+  const svg=`<svg viewBox="0 0 200 200" style="width:170px;height:170px;flex:0 0 170px;display:block" role="img" aria-label="Распределение по ${byNet?'сетям':'сервисам'}, ${unit}">${segs}<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="24" font-weight="650" fill="#1a1a1a">${unit==='₽'?num(Math.round(total/1000))+'K':num(total)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="#8b9098">${unit}</text></svg>`;
+  const list=ordered.map(([k,val],idx)=>{
+    const name=byNet?k:svc(k).name, color=byNet?palette[idx%palette.length]:svc(k).color;
+    const mark=byNet?`<span class="dot" style="background:${color}"></span>`:mlogo(svc(k));
+    return `<div class="partner-line"><span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600">${mark}${name}</span><span class="mini-value"><b>${unit==='₽'?money(val):num(val)+' л'}</b> · ${total?Math.round(val/total*100):0}%</span></div>`;
+  }).join('');
+  const toggle=`<div class="periods unit-control">${[['money','В рублях'],['liters','В литрах']].map(([id,label])=>`<button class="${state.distUnit===id?'active':''}" onclick="setDistUnit('${id}')">${label}</button>`).join('')}</div>`;
+  const toggleBy=`<div class="periods">${[['service','По сервисам'],['network','По сетям']].map(([id,label])=>`<button class="${state.distBy===id?'active':''}" onclick="setDistBy('${id}')">${label}</button>`).join('')}</div>`;
+  return `<div class="card">
+    <div class="card-head"><h2>Распределение</h2><div class="flex" style="gap:10px;flex-wrap:wrap;justify-content:flex-end"><span class="badge blue">${n} ${plural(n,byNet?'сеть':'сервис',byNet?'сети':'сервиса',byNet?'сетей':'сервисов')}</span>${toggleBy}${toggle}</div></div>
+    <div class="distribution">${svg}<div class="partner-list">${list}</div></div>
+  </div>`;
+}
+function showDistTip(e,el){
+  let tp=document.getElementById('chart-tooltip');
+  if(!tp){tp=document.createElement('div');tp.id='chart-tooltip';tp.setAttribute('role','tooltip');document.body.appendChild(tp);}
+  const name=el.getAttribute('data-name'), val=+el.getAttribute('data-val'), total=+el.getAttribute('data-total'), unit=state.distUnit==='money'?'₽':'л';
+  const pct=total?Math.round(val/total*100):0;
+  tp.innerHTML=`<strong style="display:block;margin-bottom:8px">${esc(name)}</strong><div class="tooltip-line"><span>Сумма</span><b>${fmtNum(val,unit)} ${unit}</b></div><div class="tooltip-line"><span>Доля</span><b>${pct}%</b></div><div class="tooltip-line" style="border-top:1px solid #f0f1f3;margin-top:4px;padding-top:8px"><span>Всего за период</span><b>${fmtNum(total,unit)} ${unit}</b></div>`;
+  const rect=el.getBoundingClientRect();
+  tp.style.display='block';
+  tp.style.left=Math.max(8,Math.min(window.innerWidth-335,rect.x+rect.width+10))+'px';
+  tp.style.top=Math.max(8,Math.min(window.innerHeight-tp.offsetHeight-8,rect.y-20))+'px';
+}
+function hideDistTip(){const el=document.getElementById('chart-tooltip');if(el)el.style.display='none';}
+function setTop(k,v){state.top[k]=v;render();}
+function topChartCard(){
+  const view=state.top.view==='driver'?'driver':'vehicle';
+  const unit=state.top.unit==='money'?'₽':'л';
+  const {from,to}=periodRange();
+  const rows=TX.filter(t=>t.status==='success'&&t.date>=from&&t.date<=to);
+  const groups={};
+  rows.forEach(t=>{
+    const v=VEHICLES.find(x=>x.id===t.vi); if(!v)return;
+    const key=view==='driver'?v.driver:v.name;
+    groups[key]=(groups[key]||0)+(state.top.unit==='money'?t.total:t.liters);
+  });
+  const sorted=Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const max=Math.max(1,...sorted.map(e=>e[1]));
+  const bars=sorted.map(([name,val],i)=>{
+    const pct=Math.round(val/max*100);
+    let sub='';
+    if(view==='driver'){const v=VEHICLES.find(x=>x.driver===name);if(v)sub=v.name;}
+    else{const v=VEHICLES.find(x=>x.name===name);if(v&&v.driver)sub=v.driver;}
+    return `<div class="bar-row"><strong style="display:block;line-height:1.3">${i+1}. ${name}${sub?`<span class="sub" style="font-weight:400">${sub}</span>`:''}</strong><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><b>${unit==='₽'?money(val):num(val)+' л'}</b></div>`;
+  }).join('');
+  const toggleUnit=`<div class="periods unit-control">${[['money','В рублях'],['liters','В литрах']].map(([id,label])=>`<button class="${state.top.unit===id?'active':''}" onclick="setTop('unit','${id}')">${label}</button>`).join('')}</div>`;
+  const toggleView=`<div class="periods">${[['vehicle','По авто'],['driver','По водителям']].map(([id,label])=>`<button class="${view===id?'active':''}" onclick="setTop('view','${id}')">${label}</button>`).join('')}</div>`;
+  return `<div class="card">
+    <div class="card-head"><h2>Топ по расходам</h2><div class="flex" style="gap:10px;flex-wrap:wrap;justify-content:flex-end">${toggleUnit}${toggleView}</div></div>
+    <div class="widget-body">${bars.length?bars:'<div class="empty" style="padding:30px 10px">Нет успешных заправок за этот период.</div>'}</div>
+    <div style="padding:0 24px 24px"><button class="btn link" onclick="go('analytics')">Полная аналитика по всем водителям и авто →</button></div>
+  </div>`;
+}
+
+/* ============ Заправки (Д2, Д5 поиск) ============ */
+function pageFuel(){
+  const f=state.fuelF, {from:fFrom,to:fTo}=fuelRange();
+  let list=TX.slice().filter(t=>{
+    if(t.date<fFrom||t.date>fTo)return false;
+    if(f.src!=='all'&&t.pid!==f.src)return false;
+    if(f.net!=='all'&&t.net!==f.net)return false;
+    if(f.veh!=='all'&&t.vi!==f.veh)return false;
+    if(f.status!=='all'&&t.status!==f.status)return false;
+    if(f.fuel!=='all'&&t.fuel!==f.fuel)return false;
+    if(f.anom==='anom'&&!t.anom)return false;
+    if(f.anom==='clean'&&t.anom)return false;
+    if(f.pay!=='all'&&t.payment!==f.pay)return false;
+    if(f.q&&!(t.id+' '+t.city+' '+t.station+' '+VEHICLES.find(v=>v.id===t.vi).name+' '+VEHICLES.find(v=>v.id===t.vi).driver).toLowerCase().includes(f.q.toLowerCase()))return false;
+    return true;
+  });
+  list.sort((a,b)=>b.date-a.date);
+  const s=stats(list.filter(t=>t.status==='success')), all=stats(list);
+  const okS=stats(list.filter(t=>t.status==='success'));
+  const aside=`
+    <div class="fuel-aside">
+      <div class="card fuel-card">
+        <div><strong>Расходы на топливо</strong><div class="muted">За выбранный период</div></div>
+        <div class="fuel-amount">${money(okS.sum)}</div>
+        <div class="fuel-meta"><strong>${num(okS.lit)} л</strong><span>·</span><span>${okS.count} заправок</span></div>
+      </div>
+      <div class="card fuel-card">
+        <div><strong>Аналитика расходов</strong><div class="muted">Детальная аналитика трат за период</div></div>
+        <div class="fuel-link"><button class="btn link" onclick="go('analytics')">Перейти в Аналитику →</button></div>
+      </div>
+    </div>`;
+  const main=`
+    <div class="fuel-main">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="card-head" style="padding:20px 24px"><h2>Операции</h2><span class="muted">${fuelPeriodLabel()}</span></div>
+        <div class="filters">
+          <select onchange="setF('src',this.value)"><option value="all" ${f.src==='all'?'selected':''}>Сервис</option>${services.map(sv=>`<option value="${sv.id}" ${f.src===sv.id?'selected':''}>${sv.name}</option>`).join('')}</select>
+          <select onchange="setF('net',this.value)"><option value="all">Сеть АЗС</option>${networks().map(n=>`<option value="${n}" ${f.net===n?'selected':''}>${n}</option>`).join('')}</select>
+          <select onchange="setF('veh',this.value)"><option value="all">ТС / Водитель</option>${VEHICLES.map(v=>`<option value="${v.id}" ${f.veh===v.id?'selected':''}>${v.name} · ${v.driver}</option>`).join('')}</select>
+          <select onchange="setF('status',this.value)"><option value="all">Статус</option><option value="success" ${f.status==='success'?'selected':''}>Успешно</option><option value="cancel" ${f.status==='cancel'?'selected':''}>Отменено</option><option value="refund" ${f.status==='refund'?'selected':''}>Возврат</option></select>
+          <select onchange="setF('fuel',this.value)"><option value="all">Топливо</option><option value="АИ-95" ${f.fuel==='АИ-95'?'selected':''}>АИ-95</option><option value="ДТ" ${f.fuel==='ДТ'?'selected':''}>ДТ</option></select>
+          <select onchange="setF('anom',this.value)"><option value="all" ${f.anom==='all'?'selected':''}>Нарушения</option><option value="anom" ${f.anom==='anom'?'selected':''}>Только с нарушениями</option><option value="clean" ${f.anom==='clean'?'selected':''}>Только без нарушений</option></select>
+          <button class="btn link" onclick="resetFuel()">Сбросить</button>
+        </div>
+        <div class="fuel-search"><div class="search-box"><span class="lupa">🔍</span><input class="input" aria-label="Поиск по ТС, водителю, номеру операции" placeholder="ТС, водитель или № операции" value="${esc(f.q)}" onchange="state.fuelF.q=this.value;render()"></div></div>
+        <div class="summary"><span>Найдено: <strong>${list.length} заправок</strong></span><span>Сумма успешных: <strong>${money(s.sum)}</strong></span><span>Средняя цена: <strong>${all.price?all.price.toFixed(2):'0.00'} ₽/л</strong></span>${fuelActiveCount()?`<span class="badge blue">Фильтров: ${fuelActiveCount()}</span><button class="btn link" style="font-size:12px" onclick="resetFuel()">Сбросить все</button>`:''}</div>
+        ${list.length?fuelFeed(list):`<div class="empty" style="padding:46px 20px;text-align:center"><div>По заданным фильтрам заправок не найдено</div>${fuelActiveCount()?`<button class="btn primary" style="margin-top:16px" onclick="resetFuel()">Сбросить фильтры</button>`:''}</div>`}
+      </div>
+    </div>`;
+  return `
+  <div class="page-heading"><div><h1>Заправки</h1><div class="muted" style="font-size:13px">Единая лента по всем подключённым сервисам</div></div>
+    <div class="flex"><button class="btn white" onclick="openExport()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Экспорт</button></div></div>
+  <div class="toolbar">${fuelPeriodControls()}</div>
+  <div class="fuel-layout">${aside}${main}</div>`;
+}
+function setF(k,v){state.fuelF[k]=v;render();}
+function fuelActiveCount(){const f=state.fuelF;return ['src','net','veh','status','fuel','anom'].filter(k=>f[k]!=='all').length+(f.q?'1':0);}
+function resetFuel(){state.fuelF={src:'all',net:'all',veh:'all',status:'all',pay:'all',q:'',page:1,fuel:'all',anom:'all'};render();}
+function fuelFeed(rows){
+  const byDay={};
+  rows.forEach(t=>{const k=t.date.toISOString().slice(0,10);(byDay[k]=byDay[k]||[]).push(t);});
+  let out='';
+  Object.entries(byDay).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,arr])=>{
+    out+=`<div class="operation-day">${dayLabel(day)}</div>`;
+    out+=arr.map(t=>{const v=VEHICLES.find(x=>x.id===t.vi);return `<button class="operation-row" onclick="openOp(${t.id})">
+      <span class="operation-symbol">${mlogo(svc(t.pid))}</span>
+      <span class="operation-copy"><strong>${svc(t.pid).name}${t.net!==svc(t.pid).name?' · сеть '+t.net:''} · ${t.station}</strong><span class="sub">${t.city} · ${t.fuel} · ${v.name} · ${v.driver}</span>${t.anom?`<span class="operation-anom">⚠ ${t.anom}</span>`:''}</span>
+      <span class="operation-amount"><strong>${money(t.total)}</strong><span class="sub">${t.liters} л · ${t.price.toFixed(2)} ₽/л</span>${statusBadge(t)}</span>
+    </button>`;}).join('');
+  });
+  return out;
+}
+function statusBadge(t){
+  const m={success:['success','Успешно'],cancel:['cancel','Отменено'],refund:['refund','Возврат']}[t.status];
+  return `<span style="display:block;margin-top:4px"><span class="badge ${m[0]}">${m[1]}</span></span>`;
+}
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function dayLabel(iso){const dt=new Date(iso);return `${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]}`;}
+function timeLabel(t){return String(t.date.getUTCHours()).padStart(2,'0')+':'+String(t.date.getUTCMinutes()).padStart(2,'0');}
+function openOp(id){state.curOp=id;state.modal='op';render();}
+function openExport(){state.modal='export';render();}
+function exportModal(){
+  const f=state.fuelF,{from:fFrom,to:fTo}=fuelRange();
+  const cnt=TX.filter(t=>t.date>=fFrom&&t.date<=fTo&&(f.src==='all'||t.pid===f.src)&&(f.net==='all'||t.net===f.net)&&(f.veh==='all'||t.vi===f.veh)&&(f.status==='all'||t.status===f.status)&&(f.fuel==='all'||t.fuel===f.fuel)&&(f.anom==='anom'?t.anom:f.anom==='clean'?!t.anom:true)&&(!f.q||(t.id+' '+t.city+' '+t.station+' '+VEHICLES.find(v=>v.id===t.vi).name+' '+VEHICLES.find(v=>v.id===t.vi).driver).toLowerCase().includes(f.q.toLowerCase()))).length;
+  const opts=[['csv','CSV','.csv'],['xlsx','Excel (XLSX)','.xlsx'],['pdf','PDF','.pdf']];
+  return `<div class="modal"><div class="modal-head"><h2>Экспорт операций</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="muted" style="margin-bottom:16px">За период «${fuelPeriodLabel()}» · найдено ${cnt} операций</div>
+    <div class="form-row"><label>Формат выгрузки</label>
+      ${opts.map(([id,label,ext])=>`<label class="src-check" style="margin:8px 0"><input type="radio" name="expfmt" value="${id}" onchange="state.expFmt='${id}'">${label} <span class="muted">${ext}</span></label>`).join('')}
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="exportFuel()">Скачать</button></div></div>`;
+}
+function exportFuel(){
+  const fmt=state.expFmt||'csv';
+  const f=state.fuelF,{from:fFrom,to:fTo}=fuelRange();
+  const rows=TX.filter(t=>t.date>=fFrom&&t.date<=fTo&&(f.src==='all'||t.pid===f.src)&&(f.net==='all'||t.net===f.net)&&(f.veh==='all'||t.vi===f.veh)&&(f.status==='all'||t.status===f.status)&&(f.fuel==='all'||t.fuel===f.fuel)&&(f.anom==='anom'?t.anom:f.anom==='clean'?!t.anom:true)&&(!f.q||(t.id+' '+t.city+' '+t.station+' '+VEHICLES.find(v=>v.id===t.vi).name+' '+VEHICLES.find(v=>v.id===t.vi).driver).toLowerCase().includes(f.q.toLowerCase())));
+  const head=['Дата','Время','Сервис','Сеть','АЗС','Адрес','ТС','Водитель','Топливо','Объём, л','Цена, ₽/л','Сумма, ₽','Статус'];
+  const row=t=>{const v=VEHICLES.find(x=>x.id===t.vi);return [t.date.toISOString().slice(0,10),timeLabel(t),svc(t.pid).name,t.net,t.station,t.city,v.name,v.driver,t.fuel,t.liters,t.price.toFixed(2),t.total,{success:'Успешно',cancel:'Отменено',refund:'Возврат'}[t.status]];};
+  if(fmt==='csv'){download('Заправки-'+fuelPeriodLabel().replace(/\s+/g,'-')+'.csv','\uFEFF'+[head,...rows.map(row)].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8');}
+  else if(fmt==='xlsx'){download('Заправки-'+fuelPeriodLabel().replace(/\s+/g,'-')+'.xlsx','\uFEFF'+[head,...rows.map(row)].map(r=>r.join(';')).join('\r\n'),'application/vnd.ms-excel');}
+  else{download('Заправки-'+fuelPeriodLabel().replace(/\s+/g,'-')+'.pdf','\uFEFF'+[head,...rows.map(row)].map(r=>r.join(';')).join('\r\n'),'application/pdf');}
+  closeModal(); toast('Файл сохранён ('+fmt.toUpperCase()+')');
+}
+function download(name,content,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([content],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+
+/* ============ Автопарк (Д4) ============ */
+function pageFleet(){
+  const tabs=`<div class="fleet-tabs">
+    <button class="fleet-tab ${state.fleetTab==='vehicles'?'active':''}" onclick="setFT('vehicles')">Транспортные средства</button>
+    <button class="fleet-tab ${state.fleetTab==='drivers'?'active':''}" onclick="setFT('drivers')">Водители</button>
+    <button class="fleet-tab ${state.fleetTab==='cards'?'active':''}" onclick="setFT('cards')">Топливные карты</button></div>`;
+  const period=`<div class="toolbar"><div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:13px">Период</span><div class="date-fields"><input type="date" class="input" value="${state.fleetFrom||''}" onchange="setFleetPeriod('from',this.value)"><input type="date" class="input" value="${state.fleetTo||''}" onchange="setFleetPeriod('to',this.value)"></div></div></div>`;
+  const heading=`<div class="page-heading"><div><h1>Автопарк</h1><div class="muted" style="font-size:13px">Транспорт, водители и топливные карты</div>
+    <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#303234;cursor:pointer"><input type="checkbox" style="accent-color:#e8bd00;width:16px;height:16px" ${state.fleetByService?'checked':''} onchange="setFleetByService(this.checked)">Показывать лимиты в разрезе сервисов</label></div>
+    <button class="btn primary" onclick="openFleetAdd()">+ Добавить водителя или авто</button></div>`;
+  let body, fs=state.fleetSearch;
+  if(state.fleetTab==='vehicles'){
+    const rows=VEHICLES.filter(v=>matchesCol(fs,v.name));
+    body=`<div class="table-wrap"><table class="list-table"><thead><tr>${filterTh(fs,'Авто / Госномер','veh')}<th>Водитель</th><th>Расход за период</th><th>Литров</th><th>Средняя цена</th><th>Лимит</th><th>Сервисы</th></tr></thead><tbody>
+      ${rows.map(v=>{const s=entStats(v);return `<tr class="clickable" tabindex="0" aria-label="Открыть авто ${esc(v.name)}" onclick="openEnt('vehicle','${v.id}')" onkeydown="if(event.key==='Enter')openEnt('vehicle','${v.id}')"><td><strong>${v.name}</strong><span class="sub">${v.make}</span></td><td>${v.driver}</td><td>${money(s.sum)}</td><td>${num(s.lit)} л</td><td>${s.price.toFixed(2)} ₽</td><td>${fleetLimitCell([v],s.sum,esc(v.name),'vehicle')}</td><td>${v.sources.map(svcName).join(', ')}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+  }else if(state.fleetTab==='drivers'){
+    const rows=drivers.filter(dr=>matchesCol(fs,dr.name));
+    body=`<div class="table-wrap"><table class="list-table"><thead><tr>${filterTh(fs,'Водитель','drv')}<th>Авто</th><th>Расход за период</th><th>Литров</th><th>Средняя цена</th><th>Лимит</th><th>Сервисы</th></tr></thead><tbody>
+      ${rows.map(dr=>{const v=VEHICLES.find(x=>x.driver===dr.name);const s=v?entStats(v):stats([]);return `<tr class="clickable" tabindex="0" aria-label="Открыть водителя ${esc(dr.name)}" onclick="openEnt('driver','${dr.id}')" onkeydown="if(event.key==='Enter')openEnt('driver','${dr.id}')"><td><strong>${dr.name}</strong><span class="sub">${dr.phone}</span></td><td>${dr.vehicle}</td><td>${money(s.sum)}</td><td>${num(s.lit)} л</td><td>${s.price.toFixed(2)} ₽</td><td>${v?fleetLimitCell([v],s.sum,esc(dr.name),'driver'):'<span class="muted">—</span>'}</td><td>${dr.sources.map(svcName).join(', ')}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+  }else{
+    const row=c=>{
+      const vehs=c.vehicles.map(id=>VEHICLES.find(x=>x.id===id)).filter(Boolean);
+      const sum=vehs.reduce((a,v)=>a+entStats(v).sum,0), lit=vehs.reduce((a,v)=>a+entStats(v).lit,0), price=lit?sum/lit:0;
+      const names=vehs.map(v=>`<div>${v.name}${v.driver?' · '+v.driver:''}</div>`).join('');
+      const btnName=vehs[0]?vehs[0].name:'';
+      return `<tr class="clickable" tabindex="0" aria-label="Открыть карту ${esc(c.num)}" onclick="openEnt('card','${c.id}')" onkeydown="if(event.key==='Enter')openEnt('card','${c.id}')"><td><strong>${c.num}</strong></td><td>${names||'—'}</td><td>${svc(c.service).name}</td><td>${money(sum)}</td><td>${num(lit)} л</td><td>${price.toFixed(2)} ₽</td><td>${vehs.length?fleetLimitCell(vehs,sum,esc(btnName),'vehicle'):'<span class="muted">—</span>'}</td><td>${cardStatusBadge(c.status)}</td></tr>`;
+    };
+    const rows=cards.filter(c=>matchesCol(fs,c.num));
+    body=`<div class="table-wrap"><table class="list-table"><thead><tr>${filterTh(fs,'Карта','card')}<th>Водители / авто</th><th>Сервис</th><th>Расход за период</th><th>Литров</th><th>Средняя цена</th><th>Лимит</th><th>Статус</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  }
+  return `${heading}${period}${tabs}${body}`;
+}
+function setFleetByService(v){state.fleetByService=v;render();}
+function openFleetAdd(){if(!state.fleetForm)state.fleetForm={};if(!state.fleetForm.sources)state.fleetForm.sources=sources.map(s=>s.id);state.fleetErr='';state.modal='fleetadd';render();}
+function shared(a,b){return a.filter(x=>b.includes(x));}
+function setFleetMode(m){state.fleetMode=m;state.fleetErr='';render();}
+function sf(id,val){state.fleetForm=state.fleetForm||{};state.fleetForm[id]=val;}
+function setFleetSrc(id,checked){
+  state.fleetForm.sources=state.fleetForm.sources||[];
+  if(checked){if(!state.fleetForm.sources.includes(id))state.fleetForm.sources.push(id);}
+  else{state.fleetForm.sources=state.fleetForm.sources.filter(x=>x!==id);}
+  const dr=drivers.find(d=>d.name===(state.fleetForm.vdriver||''));
+  if(dr&&shared(state.fleetForm.sources,dr.sources).length===0)state.fleetForm.vdriver='';
+  const vh=VEHICLES.find(v=>v.name===(state.fleetForm.fvehicle||''));
+  if(vh&&shared(state.fleetForm.sources,vh.sources).length===0)state.fleetForm.fvehicle='';
+  render();
+}
+function selAllFleet(){state.fleetForm.sources=sources.map(s=>s.id);render();}
+function clearAllFleet(){state.fleetForm.sources=[];render();}
+function getSelFleetSrcs(){return state.fleetForm.sources||[];}
+function ensureFleetVehicle(name,make,sources){
+  let v=VEHICLES.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(v){v.sources=[...new Set([...v.sources,...sources])];if(!v.make&&make)v.make=make;return v;}
+  const nv={id:'v'+Date.now()+Math.random(),name,make:make||'',driver:'',sources:[...sources]};
+  VEHICLES.push(nv);return nv;
+}
+function ensureFleetDriver(name,phone,sources){
+  let d=drivers.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(d){d.sources=[...new Set([...d.sources,...sources])];if(phone&&!d.phone)d.phone=phone;return d;}
+  const nd={id:'d'+Date.now()+Math.random(),name,phone:phone||'',vehicle:'',sources:[...sources]};
+  drivers.push(nd);return nd;
+}
+function nextDriverNum(){
+  let max=0;
+  drivers.forEach(d=>{const m=/^Водитель (\d+)$/.exec(d.name);if(m){const n=+m[1];if(n>max)max=n;}});
+  return max+1;
+}
+function fleetAddModal(){
+  const isV=state.fleetMode==='vehicle';
+  const f=state.fleetForm||{};
+  const srcSel=f.sources||[];
+  const allSel=sources.length>0&&srcSel.length===sources.length;
+  const srcChecks=sources.map(s=>`<label class="src-check"><input type="checkbox" value="${s.id}" ${srcSel.includes(s.id)?'checked':''} onchange="setFleetSrc(this.value,this.checked)">${mlogo(svc(s.id))}<span>${svc(s.id).name}</span></label>`).join('');
+  const availDrivers=drivers.filter(d=>shared(srcSel,d.sources).length>0);
+  const drOpts=`<option value="" disabled ${(!f.vdriver||f.vdriver==='new')?'selected':''}>Выбрать водителя</option>`+`<option value="new" ${f.vdriver==='new'?'selected':''}>+ Новый водитель</option>`+(availDrivers.length?availDrivers.map(d=>`<option value="${d.name}" ${f.vdriver===d.name?'selected':''}>${d.name}</option>`).join(''):'');
+  const availVehicles=VEHICLES.filter(v=>shared(srcSel,v.sources).length>0);
+  const vehOpts=`<option value="" disabled ${(!f.fvehicle||f.fvehicle==='new')?'selected':''}>Выбрать авто</option>`+`<option value="new" ${f.fvehicle==='new'?'selected':''}>+ Новое авто</option>`+(availVehicles.length?availVehicles.map(v=>`<option value="${v.name}" ${f.fvehicle===v.name?'selected':''}>${v.name}</option>`).join(''):'');
+  const body=isV?`
+    <div class="form-grid">
+      <div class="form-row"><label>Марка и модель</label><input class="input" id="vmake" value="${f.vmake||''}" oninput="sf('vmake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+      <div class="form-row"><label>Госномер</label><input class="input" id="vplate" value="${f.vplate||''}" oninput="sf('vplate',this.value)" placeholder="А123ВС777"></div>
+    </div>
+    <div class="form-row"><label>Водитель</label><select id="vdriver" onchange="sf('vdriver',this.value);document.getElementById('vdnew').style.display=this.value==='new'?'block':'none'">${drOpts}</select></div>
+    <div class="form-row" id="vdnew" style="display:${f.vdriver==='new'?'block':'none'}">
+      <div class="form-grid">
+        <div class="form-row"><label>ФИО (необязательно)</label><input class="input" id="vnewdriver" value="${f.vnewdriver||''}" oninput="sf('vnewdriver',this.value)" placeholder="ФИО водителя"></div>
+        <div class="form-row"><label>Телефон</label><input class="input" id="vnewphone" value="${f.vnewphone||''}" oninput="sf('vnewphone',this.value)" placeholder="+7 900 000-00-00"></div>
+      </div>
+    </div>`
+  :`
+    <div class="form-grid">
+      <div class="form-row"><label>ФИО (необязательно)</label><input class="input" id="fname" value="${f.fname||''}" oninput="sf('fname',this.value)" placeholder="Напр. Иванов Иван"></div>
+      <div class="form-row"><label>Телефон</label><input class="input" id="fphone" value="${f.fphone||''}" oninput="sf('fphone',this.value)" placeholder="+7 900 000-00-00"></div>
+    </div>
+    <div class="form-row"><label>Транспорт</label><select id="fvehicle" onchange="sf('fvehicle',this.value);document.getElementById('fvnew').style.display=this.value==='new'?'block':'none'">${vehOpts}</select></div>
+    <div class="form-row" id="fvnew" style="display:${f.fvehicle==='new'?'block':'none'}">
+      <div class="form-grid">
+        <div class="form-row"><label>Марка и модель</label><input class="input" id="fnewmake" value="${f.fnewmake||''}" oninput="sf('fnewmake',this.value)" placeholder="Напр. ГАЗель Next"></div>
+        <div class="form-row"><label>Госномер</label><input class="input" id="fnewplate" value="${f.fnewplate||''}" oninput="sf('fnewplate',this.value)" placeholder="А123ВС777"></div>
+      </div>
+    </div>`;
+  return `<div class="modal"><div class="modal-head"><h2>Добавить в автопарк</h2><button class="close" onclick="closeModal()">×</button></div>
+    ${state.fleetErr?`<div class="alert" style="margin-bottom:14px">${state.fleetErr}</div>`:''}
+    <div class="chips">
+      <button class="chip ${isV?'sel':''}" onclick="setFleetMode('vehicle')">Добавить авто</button>
+      <button class="chip ${!isV?'sel':''}" onclick="setFleetMode('driver')">Добавить водителя</button>
+    </div>
+    <div class="form-row"><label>Применить к источникам</label><div class="src-tools"><button class="btn link" onclick="${allSel?'clearAllFleet()':'selAllFleet()'}">${allSel?'Снять выбор':'Выбрать все'}</button></div><div class="src-checks">${srcChecks}</div></div>
+    ${body}
+    <div class="notice">Изменения применяются к выбранным источникам.</div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="${isV?'addFleetVehicle()':'addFleetDriver()'}">Добавить</button></div></div>`;
+}
+function addFleetVehicle(){
+  const f=state.fleetForm||{};
+  const make=(f.vmake||'').trim(), plate=(f.vplate||'').trim();
+  if(!make){state.fleetErr='Укажите марку и модель';render();return;}
+  const name=make+(plate?' · '+plate:'');
+  const vsrc=getSelFleetSrcs();
+  if(!vsrc.length){state.fleetErr='Выберите хотя бы один источник';render();return;}
+  let dname='',phone='';
+  if((f.vdriver||'')==='new'){
+    phone=(f.vnewphone||'').trim();
+    if(!phone){state.fleetErr='Укажите телефон водителя';render();return;}
+    dname=(f.vnewdriver||'').trim()||('Водитель '+nextDriverNum());
+  }else{dname=f.vdriver||'';}
+  const v=ensureFleetVehicle(name,make,vsrc);
+  if(dname){const dr=ensureFleetDriver(dname,phone,vsrc);v.driver=dr.name;dr.vehicle=v.name;}
+  state.fleetErr='';state.fleetForm=null;closeModal();render();toast('Авто добавлено');
+}
+function addFleetDriver(){
+  const f=state.fleetForm||{};
+  const dname=(f.fname||'').trim()||('Водитель '+nextDriverNum());
+  const phone=(f.fphone||'').trim();
+  if(!phone){state.fleetErr='Укажите телефон водителя';render();return;}
+  const vsrc=getSelFleetSrcs();
+  if(!vsrc.length){state.fleetErr='Выберите хотя бы один источник';render();return;}
+  let vname='';
+  if((f.fvehicle||'')==='new'){
+    const mk=(f.fnewmake||'').trim(),pl=(f.fnewplate||'').trim();
+    vname=mk+(pl?' · '+pl:'');
+  }else{vname=f.fvehicle||'';}
+  const dr=ensureFleetDriver(dname,phone,vsrc);
+  if(vname){const v=ensureFleetVehicle(vname,'',vsrc);v.driver=dr.name;dr.vehicle=v.name;}
+  state.fleetErr='';state.fleetForm=null;closeModal();render();toast('Водитель добавлен');
+}
+function setFleetPeriod(k,v){if(k==='from')state.fleetFrom=v||'';else state.fleetTo=v||'';render();}
+function fleetPeriod(){return {from:state.fleetFrom?new Date(state.fleetFrom+'T00:00:00Z'):new Date(Date.UTC(2026,10,1)),to:state.fleetTo?new Date(state.fleetTo+'T23:59:59Z'):TODAY};}
+function entStats(veh){const {from,to}=fleetPeriod();return stats(TX.filter(t=>t.vi===veh.id&&t.status==='success'&&t.date>=from&&t.date<=to));}
+function entLimitTotal(ent,kind){return Object.values(limitFor(ent,kind).limit).reduce((a,b)=>a+b,0);}
+const FLEET_LIMIT={v1:95000,v2:40000,v3:90000,v4:47000,v5:25000,v6:30000,v7:70000,v8:32000};
+function cardStatusBadge(s){const m={Активна:'success',Неактивна:'',Заблокирована:'error'}[s]||'';return `<span class="badge ${m}">${s}</span>`;}
+function fleetLimitPerSrc(veh){
+  const lf=limitFor(veh,'vehicle').limit, total=Object.values(lf).reduce((a,b)=>a+b,0)||1, target=FLEET_LIMIT[veh.id]||0;
+  const out={}; veh.sources.forEach(s=>out[s]=Math.round((lf[s]||0)/total*target));
+  return out;
+}
+function fleetSpendPerSrc(veh){
+  const {from,to}=fleetPeriod(), out={};
+  TX.filter(t=>t.vi===veh.id&&t.status==='success'&&t.date>=from&&t.date<=to).forEach(t=>out[t.pid]=(out[t.pid]||0)+t.total);
+  return out;
+}
+function fleetLimits(vehs){
+  const perL={},perS={}; let totalL=0,totalS=0;
+  vehs.forEach(v=>{totalL+=FLEET_LIMIT[v.id]||0;const pl=fleetLimitPerSrc(v),ps=fleetSpendPerSrc(v);v.sources.forEach(s=>{perL[s]=(perL[s]||0)+(pl[s]||0);perS[s]=(perS[s]||0)+(ps[s]||0);});});
+  Object.values(perS).forEach(x=>totalS+=x);
+  return {totalL,totalS,perL,perS};
+}
+function limitStatus(spent,limit){if(!limit)return 'none';const p=spent/limit*100;return p>=100?'over':p>=80?'warn':'ok';}
+const LIMIT_LABEL={over:['error','Исчерпан'],warn:['warn','Близок к порогу'],ok:['success','В пределах']};
+function fleetLimitCell(vehs,spend,btnName,btnKind){
+  const {totalL,totalS,perL,perS}=fleetLimits(vehs);
+  let inner;
+  if(state.fleetByService){
+    inner=vehs[0].sources.map(src=>{
+      const lim=perL[src]||0, sp=perS[src]||0, st=limitStatus(sp,lim);
+      const disp=Math.min(sp,lim);
+      return `<div style="display:flex;align-items:center;gap:6px;padding:2px 0"><span class="logo ${src}" style="width:20px;height:20px;font-size:10px;border-radius:6px;flex-shrink:0">${svc(src).symbol}</span><span class="sub" style="margin-top:0">${money(disp)} из ${money(lim)}</span>${(st==='over'||st==='warn')?`<span class="badge ${LIMIT_LABEL[st][0]}" style="font-size:10px;padding:2px 6px">${LIMIT_LABEL[st][1]}</span>`:''}</div>`;
+    }).join('');
+  }else{
+    inner=limitCell(totalS,totalL);
+  }
+  return `${inner}<div style="margin-top:6px"><button class="btn link" style="font-size:12px;padding:2px 0" onclick="event.stopPropagation();goLimitFor('${btnName}','${btnKind}')">Настроить лимит</button></div>`;
+}
+function limitCell(spent,limit){
+  if(!limit)return '<span class="muted">—</span>';
+  const st=limitStatus(spent,limit), pct=Math.min(100,Math.round(spent/limit*100));
+  const m=LIMIT_LABEL[st], cls=st, disp=Math.min(spent,limit);
+  return `<span class="badge ${m[0]}">${m[1]}</span><div class="progress ${cls}" style="min-width:110px;margin-top:6px"><span style="width:${pct}%"></span></div><span class="sub">${money(disp)} из ${money(limit)}</span>`;
+}
+function goLimitFor(name,kind){
+  state.page='limits';
+  state.limitsTab=kind==='vehicle'?'vehicles':'drivers';
+  state.limitEnt=name;
+  state.modal='limit';
+  render();
+}
+function setFT(t){state.fleetTab=t;render();}
+function limitPill(spent,lim){
+  const pct=lim?Math.round(spent/lim*100):0;
+  return pct>=80?`<span class="badge warn">Близок к лимиту</span>`:`<span class="badge success">В пределах</span>`;
+}
+function openEnt(kind,id){state.curEnt={kind,id};state.modal='entity';render();}
+function filterTh(search,label,col){if(search.col===col)return `<th><input class="input" style="width:130px;height:32px;min-height:32px;font-size:12px;padding:4px 8px" placeholder="Поиск…" value="${search.q}" oninput="state.${search===state.fleetSearch?'fleetSearch':'limitsSearch'}.q=this.value;render()"><button class="btn link" style="font-size:11px;padding:0 0 0 6px" onclick="state.${search===state.fleetSearch?'fleetSearch':'limitsSearch'}.col=null;state.${search===state.fleetSearch?'fleetSearch':'limitsSearch'}.q='';render()">✕</button></th>`;return `<th style="cursor:pointer" onclick="state.${search===state.fleetSearch?'fleetSearch':'limitsSearch'}.col='${col}';state.${search===state.fleetSearch?'fleetSearch':'limitsSearch'}.q='';render()">${label} ⏷</th>`;}
+function matchesCol(s,val){return !s.col||!val||String(val).toLowerCase().includes(s.q.toLowerCase());}
+
+/* ============ Лимиты (Д3, Д6) ============ */
+function pageLimits(){
+  const isDr=state.limitsTab==='drivers';
+  const entities=isDr?drivers:VEHICLES;
+  const tabs=`<div class="fleet-tabs">
+    <button class="fleet-tab ${isDr?'active':''}" onclick="setLT('drivers')">Водители</button>
+    <button class="fleet-tab ${!isDr?'active':''}" onclick="setLT('vehicles')">Транспортные средства</button></div>`;
+  const heading=`<div class="page-heading"><div><h1>Лимиты</h1><div class="muted" style="font-size:13px">Контроль лимитов водителей и транспортных средств</div></div><button class="btn primary" onclick="openLimit()">+ Настроить лимит</button></div>`;
+  const toolbar=`<div class="toolbar">${periodCtl('limits')}</div>`;
+  const srcCols=sources.map(s=>`<th>${brand(svc(s.id))}</th>`).join('');
+  const rg=limitsRange(), ls=state.limitsSearch;
+  const rows=entities.slice().filter(e=>matchesCol(ls,e.name)).sort((a,b)=>{const sa=Object.values(spentInRange(a,isDr?'driver':'vehicle',rg)).reduce((x,y)=>x+y,0),sb=Object.values(spentInRange(b,isDr?'driver':'vehicle',rg)).reduce((x,y)=>x+y,0);return sb-sa;}).map(e=>{
+    const lf=limitFor(e,isDr?'driver':'vehicle','month');
+    const sp=spentInRange(e,isDr?'driver':'vehicle',rg);
+    let sub='';
+    if(isDr){const v=VEHICLES.find(x=>x.driver===e.name);if(v)sub=`<span class="ent-link" onclick="openEnt('vehicle','${v.id}')">${v.name}</span>`;}
+    else{const dr=drivers.find(x=>x.vehicle===e.name);if(dr)sub=`<span class="ent-link" onclick="openEnt('driver','${dr.id}')">${dr.name}</span>`;}
+    const cells=sources.map(s=>{
+      const lim=lf.limit[s.id], spent=sp[s.id]||0;
+      if(!lim&&!spent)return `<td class="muted" style="text-align:center">—</td>`;
+      const pct=lim?Math.round(spent/lim*100):100;
+      const cls=pct>=80?'warn':'ok';
+      const over=spent>lim;
+      return `<td><b>${money(spent)}</b><span class="sub">лимит ${money(lim)}</span><div class="progress ${cls}"><span style="width:${Math.min(pct,100)}%"></span></div><span class="sub">${pct}% · ${over?'остаток −'+money(spent-lim):'остаток '+money(lim-spent)}</span></td>`;
+    }).join('');
+    return `<tr><td><strong>${e.name}</strong>${sub?`<span class="sub" style="display:block;margin-top:2px">${sub}</span>`:''}</td>${cells}<td><button class="btn link" onclick="openLimitFor('${e.name}')">Настроить</button></td></tr>`;
+  }).join('');
+  return heading+toolbar+tabs+`
+  <div class="table-wrap"><table class="list-table limit-matrix"><thead><tr>${filterTh(ls,isDr?'Водитель':'Авто',isDr?'drv':'veh')}${srcCols}<th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="notice" style="margin-top:16px">Лимит сквозной по всем сервисам: расходы водителя/авто суммируются по всем подключённым источникам. Заправка сверх лимита недоступна — сервисы блокируют её автоматически. Лимит можно изменить вручную — он доступен только в источниках, к которым привязана сущность.</div>`;
+}
+function setLT(t){state.limitsTab=t;render();}
+function nearLimit(){
+  return drivers.filter(dr=>{const lf=limitFor(dr,'driver');const totS=Object.values(lf.spent).reduce((a,b)=>a+b,0),totL=Object.values(lf.limit).reduce((a,b)=>a+b,0);return totL&&totS/totL>=0.8;});
+}
+function openLimit(){state.limitEnt=null;state.modal='limit';render();}
+function openLimitFor(name){state.limitEnt=name;state.modal='limit';render();}
+
+/* ============ Аналитика (Д5, Д8) ============ */
+function anRows(){const {from,to}=anRange();return TX.filter(t=>t.status==='success'&&t.date>=from&&t.date<=to);}
+function anBars(rows,unit,limit){const groups={};rows.forEach(t=>{const k=t.vi;groups[k]=(groups[k]||0)+(unit==='money'?t.total:t.liters);});const sorted=Object.entries(groups).sort((a,b)=>b[1]-a[1]);const shown=limit?sorted.slice(0,limit):sorted;const max=Math.max(1,...shown.map(e=>e[1]));return shown.map(([id,val])=>{const v=VEHICLES.find(x=>x.id===id);return `<div class="bar-row"><strong>${v.name}</strong><div class="bar-track"><div class="bar-fill" style="width:${Math.round(val/max*100)}%"></div></div><b>${unit==='money'?money(val):num(val)+' л'}</b></div>`;}).join('');}
+function anBarsBy(rows,groupFn,unit,limit,labelOf){const groups={};rows.forEach(t=>{const k=groupFn(t);groups[k]=(groups[k]||0)+(unit==='money'?t.total:t.liters);});const sorted=Object.entries(groups).sort((a,b)=>b[1]-a[1]);const shown=limit?sorted.slice(0,limit):sorted;const max=Math.max(1,...shown.map(e=>e[1]));return shown.map(([k,val])=>`<div class="bar-row"><strong>${labelOf(k)}</strong><div class="bar-track"><div class="bar-fill" style="width:${Math.round(val/max*100)}%"></div></div><b>${unit==='money'?money(val):num(val)+' л'}</b></div>`).join('');}
+function anDriverRows(rows){return rows.map(t=>{const v=VEHICLES.find(x=>x.id===t.vi);return {...t,driver:v.driver,vehName:v.name};});}
+function expandToggle(key,field){return `<button class="btn link" style="font-size:12px" onclick="setAnField('${key}','${field}')">${state.an[field]?'Свернуть ↑':'Развернуть ↓'}</button>`;}
+function setAnField(key,field){state.an[field]=!state.an[field];render();}
+function setAnVal(key,field,v){state.an[field]=v;render();}
+const widgetsMap={
+  cost:{t:'Стоимость по транспортным средствам',body:()=>{const rows=anRows();const unit=state.an.unit;const bars=anBars(rows,unit,state.an.expanded?0:5);const toggle=`<div class="periods unit-control">${[['money','В рублях'],['liters','В литрах']].map(([id,label])=>`<button class="${unit===id?'active':''}" onclick="setAnVal('cost','unit','${id}')">${label}</button>`).join('')}</div>`;return `<div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px">${toggle}${expandToggle('cost','expanded')}</div>${bars||'<div class="empty" style="padding:24px">Нет успешных заправок за период</div>'}`;}},
+  costDrivers:{t:'Стоимость по водителям',body:()=>{const rows=anDriverRows(anRows());const unit=state.an.drivUnit;const bars=anBarsBy(rows,t=>t.driver,unit,state.an.drivExpanded?0:5,dr=>`${dr}<span class="sub" style="font-weight:400">${(VEHICLES.find(v=>v.driver===dr)||{}).name||''}</span>`);const toggle=`<div class="periods unit-control">${[['money','В рублях'],['liters','В литрах']].map(([id,label])=>`<button class="${unit===id?'active':''}" onclick="setAnVal('costDrivers','drivUnit','${id}')">${label}</button>`).join('')}</div>`;return `<div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px">${toggle}${expandToggle('costDrivers','drivExpanded')}</div>${bars||'<div class="empty" style="padding:24px">Нет успешных заправок за период</div>'}`;}},
+  price:{t:'Средняя цена за литр по сетям',body:()=>{
+    const rows=anRows().filter(t=>(state.an.priceFuel==='all'||t.fuel===state.an.priceFuel)&&(state.an.priceRegion==='all'||regionOf(t)===state.an.priceRegion)&&(state.an.priceNetwork==='all'||t.net===state.an.priceNetwork));
+    const avg={}; const cnt={}; rows.forEach(t=>{avg[t.pid]=(avg[t.pid]||0)+t.price*t.liters;cnt[t.pid]=(cnt[t.pid]||0)+t.liters;});
+    const entries=services.map(s=>({s,p:cnt[s.id]?avg[s.id]/cnt[s.id]:0})).filter(x=>cnt[x.s.id]).sort((a,b)=>b.p-a.p);
+    const shown=state.an.priceExpanded?entries:entries.slice(0,4);
+    const max=Math.max(1,...shown.map(e=>e.p));
+    const bars=shown.map(({s,p})=>`<div class="bar-row">${brand(s)}<div class="bar-track"><div class="bar-fill" style="width:${p?Math.round(p/max*100):0}%;background:${s.color}"></div></div><b>${p.toFixed(2)} ₽/л</b></div>`).join('');
+    const flt=`<div class="flex" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><select onchange="setAnVal('price','priceFuel',this.value)"><option value="all">Топливо</option><option value="АИ-95" ${state.an.priceFuel==='АИ-95'?'selected':''}>АИ-95</option><option value="ДТ" ${state.an.priceFuel==='ДТ'?'selected':''}>ДТ</option></select><select onchange="setAnVal('price','priceRegion',this.value)"><option value="all">Регион</option>${regions().map(r=>`<option value="${r}" ${state.an.priceRegion===r?'selected':''}>${r}</option>`).join('')}</select><select onchange="setAnVal('price','priceNetwork',this.value)"><option value="all">Сеть АЗС</option>${networks().map(n=>`<option value="${n}" ${state.an.priceNetwork===n?'selected':''}>${n}</option>`).join('')}</select></div>`;
+    return `${flt}<div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-bottom:4px">${expandToggle('price','priceExpanded')}</div>${bars||'<div class="empty" style="padding:24px">Нет данных за период</div>'}`;
+  }},
+  trend:{t:'Динамика расходов по месяцам',body:()=>{const months=[{l:'Июль',v:1480000},{l:'Август',v:1640000},{l:'Сентябрь',v:stats(TX).sum}];const max=Math.max(...months.map(m=>m.v),1);return months.map(m=>`<div class="bar-row"><strong>${m.l}</strong><div class="bar-track"><div class="bar-fill" style="width:${Math.round(m.v/max*100)}%"></div></div><b>${money(m.v)}</b></div>`).join('')+'<div class="method-note muted" style="font-size:12px">Сравнение с предыдущими месяцами по данным из подключённых сервисов</div>';}},
+  anomaly:{t:'Топ аномалий',body:()=>{
+    const {from,to}=anRange();
+    const cnt={}; TX.filter(t=>t.anom&&t.date>=from&&t.date<=to).forEach(t=>{cnt[t.anom]=(cnt[t.anom]||0)+1;});
+    const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    const rows=sorted.map(([name,c])=>`<div class="bar-row"><strong>${name}</strong><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/Math.max(1,sorted[0][1])*100)}%;background:#e84040"></div></div><b>${c}</b></div>`).join('');
+    const link=`<button class="btn link" style="font-size:12px;margin-top:8px" onclick="goAnomalies()">К списку операций с аномалиями →</button>`;
+    return `${rows||'<div class="empty" style="padding:24px">Аномалий не обнаружено</div>'}${rows?link:''}`;
+  }}
+};
+function goAnomalies(){const {from,to}=anRange();state.page='fuel';state.fuelPeriod=state.anPeriod;state.fuelFrom=state.anFrom;state.fuelTo=state.anTo;state.fuelF.anom='anom';render();}
+function pageAnalytics(){
+  const order=state.dash.order.filter(k=>!state.dash.hidden.includes(k));
+  const configure=state.dash.configure;
+  const btn=configure?`<button class="btn white" onclick="state.dash.configure=false;render()">Готово</button>`:`<button class="btn primary" onclick="state.dash.configure=true;render()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Настроить дашборд</button>`;
+  return `
+  <div class="page-heading"><div><h1>Аналитика</h1><div class="muted" style="font-size:13px">Расходы, цены и аномалии автопарка</div></div>${btn}</div>
+  <div class="toolbar">${periodCtl('an')}</div>
+  ${configure?`<div class="widget-settings" style="padding:18px;border:1px dashed #c9cfdb;border-radius:12px;margin-bottom:18px">
+    <div style="font-size:13px;color:#676e78;margin-bottom:8px"><b>Настройка дашборда</b> — измените порядок и скрывайте виджеты</div>
+    ${state.dash.order.map((k,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f1f4">
+      <button class="btn square" onclick="moveW(${i},-1)" ${i===0?'disabled':''}>↑</button>
+      <button class="btn square" onclick="moveW(${i},1)" ${i===state.dash.order.length-1?'disabled':''}>↓</button>
+      <label style="flex:1;display:flex;align-items:center;gap:9px"><input type="checkbox" style="accent-color:#e8bd00;width:16px;height:16px" ${state.dash.hidden.includes(k)?'':'checked'} onchange="toggleW('${k}',this.checked)"><span>${widgetsMap[k].t}</span></label></div>`).join('')}
+    <button class="btn link" onclick="resetDash()" style="margin-top:8px">Сбросить настройки</button></div>`:''}
+  <div class="widgets">
+    ${order.map(k=>`<div class="card widget" ${configure?`draggable="true" ondragstart="dragW(event,'${k}')" ondrop="dropW(event,'${k}')" ondragover="event.preventDefault()"`:''}><div class="card-head"><h2>${widgetsMap[k].t}</h2>${configure?`<span class="drag-handle" title="Перетащите, чтобы изменить порядок">⠿</span>`:''}</div><div class="widget-body">${widgetsMap[k].body()}</div></div>`).join('')}
+  </div>
+  <div class="notice" style="margin-top:20px">Виджеты можно перемещать и скрывать через «Настроить дашборд». Здесь же отображаются аномалии — операции, которые выходят за типичные рамки.</div>`;
+}
+function moveW(i,dir){const o=state.dash.order,j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render();}
+let _dragKey=null;
+function dragW(e,k){_dragKey=k;if(e.dataTransfer){e.dataTransfer.effectAllowed='move';}}
+function dropW(e,k){if(e.preventDefault)e.preventDefault();if(!_dragKey||_dragKey===k)return;const o=state.dash.order;const from=o.indexOf(_dragKey),to=o.indexOf(k);if(from<0||to<0)return;o.splice(from,1);o.splice(to,0,_dragKey);_dragKey=null;render();}
+function toggleW(k,on){if(on)state.dash.hidden=state.dash.hidden.filter(x=>x!==k);else if(!state.dash.hidden.includes(k))state.dash.hidden.push(k);render();}
+function resetDash(){state.dash={order:['cost','costDrivers','price','trend','anomaly'],hidden:[]};render();}
+function anomRows(limit){
+  const arr=TX.filter(t=>t.anom).sort((a,b)=>b.date-a.date).slice(0,limit);
+  if(!arr.length)return '<div class="empty" style="padding:30px">Аномалий не обнаружено</div>';
+  return arr.map(t=>{const v=VEHICLES.find(x=>x.id===t.vi);return `<button class="anomaly-row" onclick="openOp(${t.id})"><span><strong>${svc(t.pid).name}${t.net!==svc(t.pid).name?' · сеть '+t.net:''} · ${t.station}</strong><span class="sub">${dayLabel(t.date.toISOString().slice(0,10))}, ${timeLabel(t)} · ${v.name} · ${v.driver}</span><span class="operation-anom" style="margin-top:4px">⚠ ${t.anom}</span></span><b>${money(t.total)}</b></button>`;}).join('');
+}
+function anomExpect(t){
+  const vi=t.vi, rows=[];
+  if(t.anom==='Заправка не тем топливом')rows.push({p:'Тип топлива',a:t.fuel,e:gas[vi]?'АИ-95':'ДТ'});
+  else if(t.anom==='Заправка в ночное время')rows.push({p:'Время заправки',a:timeLabel(t),e:'07:00–22:00 (дневное)'});
+  else if(t.anom==='Объём превышает типичный для этого авто'){const max=gas[vi]?60:(bigTruck[vi]?150:100);rows.push({p:'Объём заправки',a:t.liters+' л',e:'до '+max+' л (типичный максимум)'});}
+  else if(t.anom==='Частые заправки авто за короткое время')rows.push({p:'Интервал между заправками',a:'менее 2 часов',e:'не чаще 1 раза в 6 часов'});
+  else if(t.anom==='Заправка вне маршрута')rows.push({p:'Точка заправки',a:t.city,e:'в пределах маршрута Тула–Калуга'});
+  return rows.map(r=>`<div class="anom-expect-row"><span>${r.p}</span><span>факт: <b>${r.a}</b> · ожидалось: <b>${r.e}</b></span></div>`).join('');
+}
+function recentCard(){
+  const {from,to}=periodRange();
+  const rows=TX.filter(t=>t.status!=='cancel'&&t.date>=from&&t.date<=to).sort((a,b)=>b.date-a.date).slice(0,5);
+  const body=rows.map(t=>{const v=VEHICLES.find(x=>x.id===t.vi);return `<tr class="clickable" tabindex="0" aria-label="Открыть операцию ${t.id}" onclick="openOp(${t.id})" onkeydown="if(event.key==='Enter')openOp(${t.id})"><td><span style="display:inline-flex;align-items:center;gap:7px;font-weight:600">${mlogo(svc(t.pid))}${svc(t.pid).name}${t.net!==svc(t.pid).name?' · '+t.net:''}</span></td><td>${t.station}<span class="sub">${t.city}</span></td><td>${t.fuel} · ${t.liters} л</td><td><b>${money(t.total)}</b></td><td>${statusBadge(t)}</td></tr>`;}).join('');
+  return `<div class="card" style="margin-top:22px;padding:0;overflow:hidden">
+    <div class="card-head"><h2>Последние заправки</h2><button class="btn link" onclick="go('fuel')">Все заправки →</button></div>
+    <div class="table-wrap"><table class="list-table"><thead><tr><th>Сервис</th><th>АЗС</th><th>Топливо</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>${rows.length?body:'<tr><td colspan="5" class="muted" style="text-align:center;padding:28px">Заправок за период нет</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+
+/* ============ Источники (Д-контекст) ============ */
+function pageSources(){
+  const cards=sources.map(s=>`
+    <div class="card" style="margin-bottom:18px">
+      <div class="source-top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span class="partner" style="font-size:15px">${mlogo(svc(s.id))}<b>${svc(s.id).name}</b></span><span class="badge success">Подключён</span></div>
+      <div class="synced muted" style="margin:16px 0 12px;font-size:13px">Подключено через API-ключ · синхронизировано ${s.synced}</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f1f3;font-size:13px">
+        <span class="muted">API-ключ</span><span class="key-val" style="font-family:ui-monospace,Menlo,monospace;background:#f6f7f9;padding:4px 8px;border-radius:6px;flex:1">${mask(s.key)}</span>
+        <button class="btn link" onclick="toast('Просмотр ключа')">Показать</button></div>
+      <footer style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:#6b7078;margin-top:14px">
+        <span>Статус: <b style="color:#219761">активно</b></span>
+        <button class="btn link" style="color:#d64646" onclick="toast('Источник отключён')">Отключить</button></footer>
+    </div>`).join('');
+  return `
+  <div class="page-heading"><div><h1>Источники данных</h1><div class="muted" style="font-size:13px">Все топливные сервисы в одном кабинете</div></div>
+    <button class="btn primary" onclick="toast('Подключение нового сервиса доступно после ввода API-ключа')">+ Подключить сервис</button></div>
+  ${cards}
+  <div class="security" style="margin-top:6px"><span class="sico">🔒</span><div><strong>Ключи в безопасности</strong>Ключи хранятся в зашифрованном виде. Инициировать изменения в личных кабинетах топливных сервисов можете только вы — из интерфейса T-Fleet. Мы не производим списаний с балансов лицевых счетов: все операции с денежными средствами под вашим контролем.</div></div>`;
+}
+function mask(k){return k&&k.length>12?k.slice(0,6)+'••••'+k.slice(-4):(k||'••••••••');}
+const svcName=id=>{const s=svc(id);return s?s.name:id;};
+
+/* ============ Отчёты (Д6) ============ */
+const REPORTS=[
+  {t:'Заправки за ноябрь 2026',d:'248 операций · все сервисы · XLSX',date:'20 ноября, 17:40'},
+  {t:'Расходы по водителям — ноябрь',d:'8 водителей · сводная таблица · XLSX',date:'20 ноября, 15:12'},
+  {t:'Акты и чеки — Газпромнефть',d:'Первичные документы · PDF',date:'19 ноября, 12:05'}
+];
+function pageReports(){
+  return `
+  <div class="page-heading"><div><h1>Отчёты</h1><div class="muted" style="font-size:13px">Документы и выгрузки для вашей команды</div></div>
+    <button class="btn primary" onclick="state.modal='report';render()">+ Создать отчёт</button></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    ${REPORTS.map(r=>`<div class="operation-row"><span class="operation-symbol"><span class="logo o">📄</span></span>
+      <span class="operation-copy"><strong>${r.t}</strong><span class="sub">${r.d}</span></span>
+      <span class="operation-amount"><span class="sub">${r.date}</span><button class="btn white" style="margin-top:4px" onclick="toast('Файл выгружен')">⭳ Скачать</button></span></div>`).join('')}
+  </div>
+  <div class="notice" style="margin-top:20px">В выгрузки попадают успешные операции за выбранный период. Вы можете выбрать поля, формат (XLSX/CSV/PDF) и период при создании отчёта. Первичные документы (акты, чеки) доступны отдельно по каждому сервису.</div>`;
+}
+
+/* ============ Счета (Д7) ============ */
+const ACCOUNTS=[
+  {id:'l',number:'ЛК-00841927',balance:7200,forecast:'Расход ~ 12 400 ₽/мес. Хватит на 6–7 дней.',low:true},
+  {id:'r',number:'РН-77103945',balance:14800,forecast:'Расход ~ 19 000 ₽/мес. Хватит до середины месяца.',low:false},
+  {id:'g',number:'ГПН-50281764',balance:58900,forecast:'Расход ~ 21 000 ₽/мес. Остатка достаточно.',low:false},
+  {id:'t',number:'ТТ-00178420',balance:31200,forecast:'Расход ~ 15 000 ₽/мес. Остатка достаточно.',low:false}
+];
+function pageAccounts(){
+  const total=ACCOUNTS.reduce((a,c)=>a+c.balance,0);
+  return `
+  <div class="page-heading"><div><h1>Счета</h1><div class="muted" style="font-size:13px">Балансы партнёров и пополнение с расчётного счёта Т-Банка</div></div></div>
+  <div class="balance-overview"><div><span class="muted" style="font-size:12px">Суммарно на лицевых счетах</span><div style="font-size:28px;font-weight:650">${money(total)}</div></div>
+    <button class="btn primary" onclick="toast('Пополнение через расчётный счёт Т-Банка')">+ Пополнить</button></div>
+  <div class="accounts-grid">
+    ${ACCOUNTS.map(a=>`<div class="card account-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">${brand(svc(a.id))}${a.low?`<span class="badge warn">Низкий баланс</span>`:`<span class="badge success">ОК</span>`}</div>
+      <div class="muted" style="font-size:12px;margin-top:14px">Лицевой счёт · ${a.number}</div>
+      <div class="account-balance">${money(a.balance)}</div>
+      <div class="account-forecast muted" style="font-size:13px">${a.forecast}</div>
+      <div style="display:flex;gap:10px">${a.low?`<button class="btn primary" style="flex:1" onclick="toast('Открыто пополнение с расчётного счёта')">Пополнить</button>`:`<button class="btn white" style="flex:1" onclick="toast('Открыто пополнение с расчётного счёта')">Пополнить</button>`}<button class="btn white" onclick="toast('История операций по счёту')">История</button></div>
+    </div>`).join('')}
+  </div>
+  <div class="notice" style="margin-top:22px">Лицевые счета формируются у топливных сервисов автоматически. Пополнение выполняется с расчётного счёта компании в Т-Банке. При низком балансе вы получите напоминание о пополнении.</div>`;
+}
+
+/* ============ модалки ============ */
+function renderModal(){
+  const root=d('modal-root'); if(!state.modal){root.innerHTML='';return;}
+  let html='';
+  if(state.modal==='op'){html=opModal();}
+  if(state.modal==='entity'){html=entityModal();}
+  if(state.modal==='limit'){html=limitModal();}
+  if(state.modal==='report'){html=reportModal();}
+  if(state.modal==='fleetadd'){html=fleetAddModal();}
+  if(state.modal==='export'){html=exportModal();}
+  root.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-label="Диалоговое окно" onclick="if(event.target===this)closeModal()">${html}</div>`;
+  const f=root.querySelector('.close,.btn.primary,.btn'); if(f&&f.focus)f.focus();
+}
+function opModal(){
+  const t=TX.find(x=>x.id===state.curOp); if(!t)return'<div class="modal"></div>';
+  const v=VEHICLES.find(x=>x.id===t.vi), dr=drivers.find(x=>x.vehicle===v.name), c=cards.find(x=>x.vehicles.includes(t.vi));
+  const ae=t.anom?anomExpect(t):'';
+  const st={success:['success','Успешно'],cancel:['cancel','Отменено'],refund:['refund','Возврат']}[t.status];
+  const pay={account:'Расчётный счёт',bonus:'Бонусы',mixed:'Смешанно'}[t.payment];
+  return `<div class="modal"><div class="modal-head"><h2>Операция · ${svc(t.pid).name}</h2><button class="close" onclick="closeModal()">×</button></div>
+    ${t.anom?`<div class="violation" style="margin:0 0 18px;background:#fff2ef;border:1px solid #ffd4cd;border-radius:15px;padding:16px"><b>⚠ ${t.anom}</b>${ae?`<div class="anom-expect">${ae}</div>`:''}</div>`:''}
+    <div class="amount">${money(t.total)}</div>
+    <div class="detail-line"><span>Дата и время</span><span>${dayLabel(t.date.toISOString().slice(0,10))}, ${timeLabel(t)}</span></div>
+    <div class="detail-line"><span>Сервис</span><span>${brand(svc(t.pid))}</span></div>
+    <div class="detail-line"><span>Сеть</span><span>${t.net}</span></div>
+    <div class="detail-line"><span>АЗС</span><span>${t.station}</span></div>
+    <div class="detail-line"><span>Адрес</span><span>${t.city}</span></div>
+    <div class="detail-line"><span>Топливо</span><span>${t.fuel}</span></div>
+    <div class="detail-line"><span>Объём</span><span>${t.liters} л</span></div>
+    <div class="detail-line"><span>Цена за литр</span><span>${t.price.toFixed(2)} ₽</span></div>
+    <div class="detail-line"><span>Сумма</span><span><b>${money(t.total)}</b></span></div>
+    <div class="detail-line"><span>Оплата</span><span>${pay}</span></div>
+    <div class="detail-line"><span>Статус</span><span><span class="badge ${st[0]}">${st[1]}</span></span></div>
+    <div class="detail-line"><span>Топливная карта</span><span>${c?c.num:'—'}</span></div>
+    <div class="detail-line"><span>Водитель</span><span>${dr?dr.name:'—'}</span></div>
+    <div class="detail-line"><span>Транспортное средство</span><span>${v.name} · ${v.make}</span></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Закрыть</button></div></div>`;
+}
+function entityModal(){
+  const {kind,id}=state.curEnt;
+  if(kind==='card'){const c=cards.find(x=>x.id===id);if(!c)return'<div class="modal"></div>';
+    const vehs=c.vehicles.map(x=>VEHICLES.find(v=>v.id===x)).filter(Boolean);
+    const sum=vehs.reduce((a,v)=>a+entStats(v).sum,0), lit=vehs.reduce((a,v)=>a+entStats(v).lit,0), price=lit?sum/lit:0;
+    const fl=fleetLimits(vehs);
+    return `<div class="modal"><div class="modal-head"><h2>Топливная карта</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="detail-line"><span>Номер</span><span><b>${c.num}</b></span></div>
+    <div class="detail-line"><span>Сервис</span><span>${svc(c.service).name}</span></div>
+    <div class="detail-line"><span>Статус</span><span>${cardStatusBadge(c.status)}</span></div>
+    <div class="detail-line"><span>Водители / авто</span><span>${vehs.map(v=>v.name+(v.driver?' · '+v.driver:'')).join('<br>')||'—'}</span></div>
+    <div class="detail-line"><span>Расход за период</span><span><b>${money(sum)}</b></span></div>
+    <div class="detail-line"><span>Объём за период</span><span>${num(lit)} л</span></div>
+    <div class="detail-line"><span>Средняя цена</span><span>${price.toFixed(2)} ₽/л</span></div>
+    <div class="detail-line"><span>Лимит (все авто)</span><span>${fl.totalL?limitCell(fl.totalS,fl.totalL):'—'}</span></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Закрыть</button></div></div>`;}
+  const isV=kind==='vehicle';
+  const e=isV?VEHICLES.find(v=>v.id===id):drivers.find(d=>d.id===id); if(!e)return'<div class="modal"></div>';
+  const veh=isV?e:VEHICLES.find(v=>v.driver===e.name);
+  const s=veh?entStats(veh):stats([]);
+  const totL=veh?(FLEET_LIMIT[veh.id]||0):0, totS=s.sum;
+  return `<div class="modal"><div class="modal-head"><h2>${isV?'Транспортное средство':'Водитель'}</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="detail-line"><span>${isV?'Госномер':'ФИО'}</span><span><b>${e.name}</b></span></div>
+    ${isV?`<div class="detail-line"><span>Марка и модель</span><span>${e.make}</span></div>`:`<div class="detail-line"><span>Телефон</span><span>${e.phone}</span></div>`}
+    <div class="detail-line"><span>${isV?'Водитель':'Авто'}</span><span>${isV?e.driver:e.vehicle}</span></div>
+    <div class="detail-line"><span>Расход за период</span><span><b>${money(s.sum)}</b></span></div>
+    <div class="detail-line"><span>Объём за период</span><span>${num(s.lit)} л</span></div>
+    <div class="detail-line"><span>Средняя цена</span><span>${s.price.toFixed(2)} ₽/л</span></div>
+    <div class="detail-line"><span>Лимит (все сервисы)</span><span>${totL?limitCell(totS,totL):'—'}</span></div>
+    <div class="detail-line"><span>Сервисы</span><span>${e.sources.map(svcName).join(', ')}</span></div>
+    <div class="detail-line"><span>Топливная карта</span><span>${(cards.find(c=>c.vehicles.includes(veh.id))||{}).num||'—'}</span></div>
+    <div class="modal-footer"><button class="btn white" onclick="openLimitFor('${isV?e.name:e.name}')">Изменить лимит</button><button class="btn" onclick="closeModal()">Закрыть</button></div></div>`;
+}
+function limitModal(){
+  const isDr=state.limitsTab==='drivers';
+  const entities=isDr?drivers:VEHICLES;
+  const sel=state.limitEnt||entities[0].name;
+  const kind=isDr?'driver':'vehicle';
+  const e=entities.find(x=>x.name===sel);
+  const lf=e?limitFor(e,kind,state.limitPeriod):{spent:{},limit:{}};
+  const totS=Object.values(lf.spent).reduce((a,b)=>a+b,0),totL=Object.values(lf.limit).reduce((a,b)=>a+b,0);
+  const periodTabs=`<div class="unit-control" style="display:inline-flex;gap:2px;margin-bottom:4px">${['day','week','month'].map(p=>`<button class="${state.limitPeriod===p?'active':''}" onclick="setLimitPeriod('${p}')">${LIMIT_PERIODS[p].label}</button>`).join('')}</div>`;
+  return `<div class="modal"><div class="modal-head"><h2>Настроить лимит</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="form-row"><label>${isDr?'Водитель':'Транспортное средство'}</label><select onchange="state.limitEnt=this.value;render()">
+      ${entities.map(x=>`<option value="${x.name}" ${x.name===sel?'selected':''}>${x.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Период лимита</label>${periodTabs}</div>
+    <div class="comparison"><div><span>Расход за ${LIMIT_PERIODS[state.limitPeriod].label.toLowerCase()}</span><b>${money(totS)}</b></div><div><span>Текущий лимит</span><b>${money(totL)}</b></div></div>
+    ${e?sources.filter(s=>e.sources.includes(s.id)).map(s=>{
+      const lim=lf.limit[s.id],sp=lf.spent[s.id]||0;
+      return `<div class="entity-source" style="padding:14px 0;border-bottom:1px solid #edf0f3"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">${brand(svc(s.id))}<b>${money(lim||0)}</b></div>
+      <div class="progress ${lim&&sp/lim>1?'over':''}"><span style="width:${lim?Math.min(sp/lim*100,100):0}%"></span></div><div class="sub" style="margin-top:5px">израсходовано ${money(sp)}</div></div>`;}).join(''):'<div class="muted">Нет привязанных источников</div>'}
+    <div class="form-row"><label>Лимит за ${LIMIT_PERIODS[state.limitPeriod].label.toLowerCase()} по каждому источнику, ₽</label>
+      <div class="form-grid">${e?e.sources.map(s=>`<div><label class="muted" style="font-size:11px">${svc(s).name}</label><input class="input" id="lim-${s}" type="number" step="500" value="${lf.limit[s]||0}"></div>`).join(''):''}</div></div>
+    <div class="notice">Лимит сквозной: расходы суммируются по всем источникам. Установите значение 0, чтобы отключить лимит в источнике. Дневной и недельный лимиты настраиваются отдельно от месячного.</div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveLimit('${kind}','${sel}')">Сохранить лимит</button></div></div>`;
+}
+function setLimitPeriod(p){state.limitPeriod=p;render();}
+function saveLimit(kind,ent){
+  const e=kind==='driver'?drivers.find(x=>x.name===ent):VEHICLES.find(x=>x.name===ent);
+  if(!e)return;
+  state.limitsOverride=state.limitsOverride||{};
+  e.sources.forEach(s=>{const el=d('lim-'+s.id);if(el){const v=Math.max(0,+el.value||0);state.limitsOverride[kind+':'+ent+':'+s+':'+state.limitPeriod]=v;}});
+  closeModal(); toast('Лимит сохранён');
+}
+function reportModal(){
+  return `<div class="modal"><div class="modal-head"><h2>Создать отчёт</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="form-row"><label>Период</label>
+      <div class="date-fields" style="display:flex;gap:8px">
+        <input class="input" value="01.09.2026"><input class="input" value="29.09.2026"></div></div>
+    <div class="form-row"><label>Сервисы</label>
+      <div class="src-checks" style="display:flex;flex-wrap:wrap;gap:10px">${sources.map(s=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #e2e5e9;border-radius:10px;font-size:13px"><input type="checkbox" checked style="accent-color:#e8bd00;width:16px;height:16px">${mlogo(svc(s.id))}${svc(s.id).name}</label>`).join('')}</div></div>
+    <div class="form-row"><label>Формат</label><select><option>XLSX (рекомендуется)</option><option>CSV</option><option>PDF</option></select></div>
+    <div class="form-row"><label>Состав отчёта</label>
+      <label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" checked style="accent-color:#e8bd00;width:16px;height:16px">Только успешные операции</label>
+      <label style="display:flex;align-items:center;gap:9px"><input type="checkbox" checked style="accent-color:#e8bd00;width:16px;height:16px">Включить водителей и авто</label></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="closeModal();toast('Отчёт сформирован и выгружен (XLSX)')">Сформировать и выгрузить</button></div></div>`;
+}
+
+/* период */
+function periodControls(){
+  return `<div class="periods">
+    <button class="${state.period==='sep'?'active':''}" onclick="state.period='sep';render()">Сентябрь</button>
+    <button class="${state.period==='oct'?'active':''}" onclick="state.period='oct';render()">Октябрь</button></div>`;
+}
+
+render();
+document.addEventListener('click',function(e){var m=e.target.closest('.service-menu');document.querySelectorAll('.service-menu[open]').forEach(function(s){if(!m||s!==m)s.removeAttribute('open');});});
+</script>
+
+<!-- PROTOTYPE PASSWORD GATE -->
+<style id="pgate-css">
+#pgate{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+#pgate .pg-card{width:320px;display:flex;flex-direction:column;gap:14px}
+#pgate h1{margin:0;font-size:20px;line-height:28px;color:#101828}
+#pgate input{padding:10px 12px;font-size:16px;border:1px solid #d7dde8;border-radius:8px;outline:none;box-sizing:border-box;width:100%}
+#pgate input:focus{border-color:#0044ff;box-shadow:0 0 0 3px rgba(0,68,255,.15)}
+#pgate input.err{border-color:#f5222d}
+#pgate .pg-err{color:#f5222d;font-size:13px;min-height:18px;margin:0}
+#pgate button{padding:12px;font-size:16px;border:0;border-radius:8px;background:#0044ff;color:#fff;cursor:pointer;width:100%}
+#pgate button:hover{background:#0033cc}
+</style>
+<div id="pgate"><form class="pg-card" id="pgform">
+<h1>Введите пароль</h1>
+<input type="password" id="pgpass" placeholder="Пароль" autocomplete="off" autofocus>
+<p class="pg-err" id="pgerr"></p>
+<button type="submit">Войти</button>
+</form></div>
+<script>
+(function(){
+  var KEY='tfleet-proto-unlocked-at', PASS='1004', TTL=15*60*1000;
+  function unlocked(){try{return Date.now()-Number(localStorage.getItem(KEY))<TTL}catch(e){return false}}
+  var g=document.getElementById('pgate');
+  if(unlocked()){if(g)g.remove();return;}
+  var form=document.getElementById('pgform'),pass=document.getElementById('pgpass'),err=document.getElementById('pgerr');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(pass.value===PASS){try{localStorage.setItem(KEY,String(Date.now()))}catch(_){}var gg=document.getElementById('pgate');if(gg)gg.remove();}
+    else{err.textContent='Неверный пароль';pass.classList.add('err');pass.value='';pass.focus();}
+  });
+  pass.addEventListener('input',function(){err.textContent='';pass.classList.remove('err');});
+})();
+</script>
+</body></html>
